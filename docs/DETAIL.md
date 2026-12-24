@@ -1,0 +1,122 @@
+# 实现细节
+
+## 结构
+
+| 文件 | 作用 |
+| --- | --- |
+| `index.js` | 宿主入口：注册 `sticky_notes` 工具、系统提示词引导、HTTP API 和同源认证栅栏 |
+| `lib/store.js` | 纯数据层：默认分类、校验、增删改查、分类管理、排序、原子写盘、损坏备份与可回查索引 |
+| `client.js` | 浏览器入口：注册右侧栏标签页和会话面板内便签区，并实现编辑、翻页与跨对话草稿分发 |
+| `cordis.patch.yml` | bundle patch 配置 |
+| `locale/zh.json`、`locale/en.json` | 插件元数据的中英文标题与说明 |
+| `icon.svg` | 插件图标 |
+| `test/store.test.js` | 数据层 Node 测试 |
+
+## 两个显示入口
+
+客户端模块声明 `inject: ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'sessions', 'workspaces', 'uiWorkspace']`。在 `apply(ctx)` 中：
+
+1. `ctx.sidebarRightTabs.register({ id: '@wyiad/dsh-sticky-notes-always-right', kind: 'sticky-notes', priority: 'extension', keepMounted: true, ... })`：把插件注册为右侧栏的一种标签页。
+2. `ctx.slots.inject('sidebar.right.pane.tab', ...)` 把 `StickyNotesPane` 挂到该标签页的渲染槽位上。
+3. `ctx.slots.inject('conversation.session.panel.section', ...)` 另外注册 `id: 'sticky-notes'`、`order: 20`、`label` 为「便签」的会话面板分区。宿主按 `order` 排序：环境/上下文信息之后，自动电脑操作等其他分区之前。
+4. 两个入口读写同一个服务端 `store` 和同一组 HTTP API；各自的界面状态独立渲染。
+
+右侧栏是完整的原生标签页，位置与「进度树」「文件」「侧边对话」等项目并列；会话内的是原生会话面板分区，嵌在会话右上角面板中并跟随原生滚动布局，不遮挡输入框，也不是浮在整个聊天界面之上的卡片。`billion-context` 的「上下文」在主区顶部标签中；本插件没有修改它的组件，只使用会话面板公开的 `conversation.session.panel.section` 插槽。
+
+## 会话内便签栈
+
+- `StickyInlineSection` 是 `conversation.session.panel.section` 的组件，`scope: 'session'` 会传入当前 `sessionId`。它维护自己的 `activeId`（不使用额外的 `page` 索引），与右侧栏 `StickyNotesPane` 的翻页状态互不影响；翻页时把 `activeId` 改为相邻便签的 ID，快照刷新时若当前 ID 仍存在就保持选中，否则回到第一张。
+- `InlineNoteCard` 显示当前便签分类标签、作者和来源、标题、正文、时间，以及「上一张/下一张」、圆点、「新建」「发给对话」「编辑」「删除」「在侧栏查看」。它与右侧栏共用 `snapshot`/`mutate` API 和 `EditorView` 表单，没有另建一套存储。
+- 会话内删除走 `confirmDeleteId` 二次确认：首次点击只切换到卡片底部的 `dsi-confirm` 确认区（取消／确认删除），不发送删除请求；确认后调用 `mutate('delete')`，成功后选中相邻便签并清空确认状态。取消、切换便签、新建或编辑都会撤销确认。
+- 会话面板挂载或重新展开时读取快照；之后用 2 秒轮询、窗口聚焦和 `visibilitychange` 刷新。两个入口之间没有额外的自定义事件推送，因此一个入口保存后，另一个入口在下次轮询、窗口重新聚焦或页面重新可见时同步到新快照；当前入口保存后会立即用响应更新。
+- 「在侧栏查看」调用 `sidebarRight.openTab(KIND)` 打开右侧栏便签页，然后通过宿主传入的 `dismissOverlay()` 关闭临时展开的会话面板（若宿主提供）；右侧栏仍由用户的原生布局控制。
+
+## 跨对话草稿分发
+
+`ShareDialog` 由右侧栏或会话内卡片里的「发给对话」打开。它从 `ctx.sessions.list.getSnapshot()` 订阅会话标题和更新时间，同时从 `ctx.workspaces.list.getSnapshot()` 订阅当前工作区归属与归档状态。只有满足以下条件的会话才会成为目标：
+
+- 属于 `currentSessionId` 所在的当前工作区（工作区快照必须为 `ready`）；
+- 不在 `archivedSessionIds` 中；
+- 不是当前会话、空白会话，也不是 `origin === 'subagent'` 或 `origin === 'side'` 的会话。
+
+先按工作区快照里的会话集合过滤，再按 `updatedAt` 倒序排列并支持本地标题搜索。`DSH` 的 `uiWorkspace.openSession(id)` 不会切换到目标会话所属的工作区，直接把其他工作区的会话交给它会令工作区 UI 找不到归属并回退成新对话创建页，因此这类会话必须从目标列表里排除。若目标在弹窗打开后被归档或移动，提交前会重新检查 `workspaces` 快照并提示重新选择。
+
+选定目标后的调用顺序：
+
+```js
+const reference = ctx.sessions.retain(row.id, {
+  source: 'dsh-sticky-notes', connection: false, facets: { conversation: true },
+})
+const binding = await reference.ready
+const conversation = ctx.sessions.scope(row.id).get('conversation')
+const result = conversation.input.requestDraftInitialization(binding, {
+  prompt, whenDraftExists: 'append',
+})
+ctx.uiWorkspace.openSession(row.id)
+reference.release()
+```
+
+- `prompt` 由 `promptForNote(note, category, t, indexFile)` 生成：`[便签 · 分类名]`，随后是可选标题和正文，保留多行；正文之后追加一小段来源 footer：`---`、`DSH 便签来源 · ID: <id>`、`索引: <indexFile>`（英文界面使用对应英文标签）。它只是 `requestDraftInitialization` 的草稿内容，不会调用发送，也不在便签卡片上新增标签。`whenDraftExists: 'append'` 会在目标已有草稿时追加，`applied` 才视为成功；`blocked` 或 `preserved` 映射为「暂时无法写入草稿」的本地化错误，不抛到宿主。
+- `openSession` 仅负责跳转；不再吞掉导航异常。若自动跳转失败，会显示「草稿已放进目标对话，但自动跳转失败，请从侧边栏手动打开该对话」的提示，而不是假装发送成功。`reference.release()` 放在 `finally` 中释放临时保留，跳转后的会话由工作区的导航拥有。
+- 弹窗是一个原生 React 浮层（`role="dialog"`、`aria-modal`、焦点捕获、Escape 关闭、点击遮罩取消、写入时锁定控件）；`onSent` 会关闭弹窗并显示「已发到…尚未发送」的提示；在会话面板入口发送时会同时关闭临时面板并已跳到目标对话。
+- 该能力依赖 DSH 公开的 session retention、workspace list 与 conversation input 接口；在 0.3.0-rc.4 与 0.3.0-rc.5 桌面端上实测可以把内容写入目标对话的输入框并正确跳到目标，草稿未发送。
+
+### 来源回查：无 skill 的通用索引
+
+0.3.0 起，`index.js` 在 data 目录推导出同目录的 `index.json`，传入 `createNoteStore({ filePath, indexFilePath })`，并在 `/snapshot`、`/mutate` 的返回快照里补上 `indexFile`，使客户端在读取、新建和修改后都能拿到同一路径。客户端不要求宿主新增接口，也不注入 skill。
+
+`index.json` 的结构为 `schema: "dsh-sticky-notes-index/v1"`、`plugin`、`description`、`stateFile`（绝对路径）、`stateSchemaVersion`、`revision`、`updatedAt` 和 `notes` 数组。每个摘要条目包含 `id`、`title`、`colorId`、`categoryName`、`color`、`excerpt`、`createdAt`、`updatedAt`、`createdBy`、`updatedBy`。`description` 直接告诉读取者：按来源 ID 在 `notes` 中找到摘要，再读取 `stateFile` 指向的 `notes.json`，用同一 `id` 定位完整正文。索引摘要最多 180 字，仅用于快速辨认；完整正文、自定义分类名称等以权威状态文件为准。
+
+索引跟随 store 初始化及每次成功 commit 重建，整个文件用临时文件替换写入。索引是派生缓存，写失败会被静默忽略，不改变写便签的结果；索引丢失时，下次启动或写入会从 `notes.json` 再生成。没有这个索引时，普通文件读取也仍能直接读 `notes.json`，索引提供的是稳定、轻量的入口和来源元数据。
+
+## 数据模型与存储
+
+`lib/store.js` 暴露 `LIMITS`、`DEFAULT_PALETTE`、`StickyNotesError`、`createNoteStore({ filePath, indexFilePath })`。省略 `indexFilePath` 时默认写到 `path.join(path.dirname(filePath), 'index.json')`。store 返回 `snapshot()`、`createNote(input, actor)`、`updateNote(input, actor)`、`deleteNote(input)`、`saveCategory(input)`、`deleteCategory(input)`。
+
+- 数据结构：`{ version: 1, revision, updatedAt, notes, palette }`。便签含 `id`、`title`、`content`、`colorId`、`createdBy`、`updatedBy`、`createdAt`、`updatedAt`，置顶时还有可选 `pinnedAt`；分类含 `id`、`name`、`color`、`createdAt`、`updatedAt`。全部为扁平对象，没有额外的活动分类字段。
+- 新便签 ID 以 `n_` 开头，分类以 `cat_` 开头，后接随机字节。
+- 颜色统一转小写六位十六进制（如 `#3b82f6`）。
+- 排序：置顶便签最前，然后按 `updatedAt` 从新到旧。
+- 0.3.7 起，只有带时区且日历字段有效的 `pinnedAt` ISO 8601 时间戳才表示置顶；`asPinnedAt` 会拒绝 `Date.parse` 宽松接受的日历溢出日期（如 `2024-02-30`）和非 ISO 文本。创建未置顶便签时不写该字段，首次 `pin: true` 以当次 `nowIso()` 写入，重复置顶不改写它。`normalizeState` 会把合法值规范成 UTC ISO 并保留，缺失或非法时省略字段、按未置顶加载。
+- 统一排序在 `normalizeState` 和每次成功 `commit` 时执行：先比较是否置顶，置顶组在未置顶组之前；两组内部都按 `updatedAt` 从新到旧。`updatedAt` 相同时按规范化/写入前的原数组索引保持相对次序（显式稳定排序，不随机），因此快照、写回文件和重启重新加载的顺序一致。编辑、改色或改标题都会刷新 `updatedAt`，便签只在所属分组内按新时间移动。
+- 迁移限制：0.3.6 及更早版本没有持久化 `pinnedAt`，旧置顶只是把条目移到数组最前。仅凭数组顺序无法可靠区分旧置顶项和新便签，所以升级后旧数据一律视为未置顶，不会伪造置顶状态；原先的旧置顶需要用户重新置顶一次。
+- 校验：便签最多 100 张，标题最多 120 字，内容最多 6000 字，分类 24 个上限，至少保留 1 个分类，被便签引用的分类不能删除。
+- 写入时先序列化到同目录临时文件再替换，然后重建 `index.json`；启动时如果 JSON 无法解析，会先把旧文件重命名为备份，再初始化默认数据并生成索引。
+- 数据文件定位顺序：`DSH_STICKY_NOTES_FILE` → `DSH_PROFILE_DIR/sticky-notes-data/notes.json` → `~/.dsh/profiles/<DSH_PROFILE 或 desktop>/sticky-notes-data/notes.json`。
+
+## 宿主工具
+
+`ctx.tools.register(createStickyNotesTool(store))` 注册名为 `sticky_notes` 的工具；`ctx.systemPrompt.section` 以 `order: 91` 给模型一段简短使用引导。
+
+- `list` / `get` / `add` / `update` / `delete` 分别对应便签的读取和写入。
+- `save_category` / `delete_category` 修改颜色分类。
+- 工具输出带分类 ID、颜色、创建/更新来源和时间；`add` 默认落到「普通」分类。
+- 用户从 UI 写入时 `actor='user'`，DSH 写入时 `actor='dsh'`；界面显示「我」或「DSH」。
+
+## HTTP API 与认证
+
+- 路由：`ctx.webServer.register({ path: '/sticky-notes/api', kind: 'prefix', auth: 'anonymous', handler })`。
+- 仅接受 `POST`：`/sticky-notes/api/snapshot` 返回当前状态，`/sticky-notes/api/mutate` 接收 `{action, payload}` 并执行 UI 端修改。两者成功时返回的快照都带 `indexFile`（索引绝对路径），客户端用它生成转发草稿的来源 footer。
+- 所有请求在进入操作前经过 `connection.admit(req)` 的栅栏检查；未获准的请求返回 403，认证服务尚未就绪返回 503。该做法与仓库里已安装的 `dsh-better-sidebar` 对同源桌面 UI 的路由一致。
+- 请求体上限 64 KiB；错误统一返回 `{ ok: false, error: { code, message } }`，并带 `Cache-Control: no-store`。
+
+## 客户端交互
+
+- `StickyNotesPane` 与 `StickyInlineSection` 各自通过轮询 `snapshot`（每 2 秒）并监听窗口聚焦、页面可见性来刷新数据，没有额外的自定义事件总线。
+- 写操作通过 `mutate` 完成；成功后直接用返回的状态更新界面，并保存 `revision` 以避免旧响应覆盖新状态；会话内入口在新便签或已编辑便签变化后尽量让当前便签保持可见。
+- `DeckView` 用纸张堆叠视觉（底层的两张色纸 + 当前卡）和圆点/左右按钮翻页；`EditorView` 提供新建/编辑表单，桌面大小两处入口都会使用；`CategoriesView` 提供分类颜色管理。
+- 样式全部在 `client.js` 中注入一个 `<style data-plugin="@wyiad/dsh-sticky-notes-always-right">`，使用 CSS 变量适配明暗主题，并以容器查询适配窄侧栏和窄会话面板；不加载外部资源。会话内卡片是紧凑样式，弹窗有自己的全屏遮罩和层级。
+
+## 验证记录
+
+- `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。
+- `node --test test/store.test.js` 的 15 项数据层测试全部通过，覆盖原有索引/分类/持久化行为，以及 0.3.7 新增的 7 项置顶与排序回归：编辑未置顶便签后重排、`pinnedAt` 写入与跨重启保留、置顶组优先于更新时间更晚的未置顶组、多个置顶便签组内倒序、重复置顶保留原值、无/非法 `pinnedAt` 的旧数据兼容（含非 ISO 文本与 `2024-02-30` 日历溢出）、相同时间戳的稳定确定性次序。
+- 在 DeepSeek Harness 0.3.0-rc.4 桌面端验证：
+  - 右侧栏便签页、分类管理、置顶、删除、用户/DSH 来源标记正常，持久化读写正常。
+  - 会话面板内「便签」位于上下文信息下方；内联翻页、内联新建、内联编辑并保存均成功，右侧栏同步更新；右侧栏与内联翻页互不干扰。
+  - 「发给对话」弹窗支持目标列表、搜索和空结果提示；实际发送后跳到目标对话，输入框内为未发送草稿。测试草稿已清空，临时便签已删除，未改动原有便签。
+- 0.2.1 修复验证：目标列表只包含当前工作区内可见的未归档会话；从右侧栏和会话面板两个入口发送后都正确跳到目标对话，草稿未发送。测试草稿和临时数据已清理，不包含真实用户便签。
+- 0.3.0 来源回查验证（DeepSeek Harness 0.3.0-rc.5 桌面端，本地热重载）：重载后 `index.json` 自动生成，摘要条目带有指向 `notes.json` 的绝对 `stateFile`；转发后草稿末尾带有来源 ID 与索引路径（格式见 [README](../README.md)），按索引可在 `notes.json` 中找到同一 ID 的完整正文。测试草稿已清空，未改动原有便签。
+- 0.3.3 会话内删除验证（DeepSeek Harness 0.3.0-rc.5 桌面端）：首次点「删除」只显示确认区；点「取消」便签保留；确认删除后临时便签被移除，相邻便签自动选中，原有便签保留。
+- 0.3.7 置顶与排序验证：`node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过；`node --test test/store.test.js` 的 15 项测试通过。置顶写入与重复置顶保留 `pinnedAt`、置顶组优先、两组内 `updatedAt` 倒序及旧数据迁移限制均由上述回归测试验证。另在 DeepSeek Harness 0.3.0-rc.5 桌面端实测：未置顶首条显示图钉，点击后 `notes.json` 立刻写入 `pinnedAt` 且按钮消失；再新建未置顶便签仍排在置顶项之后；通过工具重复置顶只更新 `updatedAt`、保留原 `pinnedAt`；重载插件后顺序仍为置顶优先。临时便签已删除。
+- 安装与更新：通常可由插件管理器加载；如果安装或更新后界面没有出现新入口，请重启应用或重新打开桌面端，不要只刷新页面。无需额外依赖或构建步骤。

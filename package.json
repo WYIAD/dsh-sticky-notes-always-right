@@ -1,0 +1,81 @@
+{
+  "name": "@wyiad/dsh-sticky-notes-always-right",
+  "version": "0.3.9",
+  "description": "Always-right stacked sticky notes for DeepSeek Harness: a colorful right-sidebar and session-panel board with paging, inline editing and deleting, cross-chat drafts, and DSH read/write tools",
+  "type": "module",
+  "author": {
+    "name": "WYIAD",
+    "url": "https://github.com/WYIAD"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/WYIAD/dsh-sticky-notes-always-right#readme",
+  "bugs": {
+    "url": "https://github.com/WYIAD/dsh-sticky-notes-always-right/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WYIAD/dsh-sticky-notes-always-right.git"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.5",
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/**",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs/**",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "icon.svg",
+    "test/**"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-session-panel",
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/store.test.js",
+    "check": "node --check index.js && node --check client.js && node --check lib/store.js"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "sticky-notes",
+    "sidebar",
+    "always-right",
+    "DSH会话面板便签",
+    "会话面板便签",
+    "便签",
+    "会话面板",
+    "跨对话草稿",
+    "productivity"
+  ]
+}

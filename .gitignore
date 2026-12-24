@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Package and log artifacts
+*.tgz
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.npm/
+coverage/
+
+# Local environment and editor files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Local plugin state
+.dsh/

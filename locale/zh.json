@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH会话面板便签",
+    "description": "DSH 会话面板便签：在右侧栏和会话面板内用彩色便签栈记录要点与待办，支持翻页、编辑、删除、跨对话草稿分发以及 DSH 读写。",
+    "detail": "docs/DETAIL.md"
+  }
+}

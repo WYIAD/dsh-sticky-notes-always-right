@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-sticky-notes
+      name: '@wyiad/dsh-sticky-notes-always-right'

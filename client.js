@@ -1,0 +1,2912 @@
+window.__ModuleLoader__.load({
+  id: '@wyiad/dsh-sticky-notes-always-right',
+  factory(require) {
+    const React = require('react')
+    const ReactDOM = require('react-dom')
+    const h = React.createElement
+    const { useCallback, useEffect, useMemo, useRef, useState } = React
+    const ID = '@wyiad/dsh-sticky-notes-always-right'
+    const NS = 'sticky-notes'
+    const KIND = 'sticky-notes'
+    const POLL_MS = 2000
+    const MAX_NOTES = 100
+    const MAX_CONTENT = 6000
+    const MAX_TITLE = 120
+    const MAX_PALETTE = 24
+    const MAX_CATEGORY_NAME = 40
+    const SUGGESTED_COLORS = [
+      '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#8b5cf6',
+      '#eab308', '#14b8a6', '#f43f5e', '#0ea5e9', '#a855f7',
+    ]
+
+    const zh = {
+      title: '便签',
+      guideTitle: '便签',
+      guideDescription: '用彩色便签栈记录重点、待办和 DSH 的提醒',
+      subtitle: '把重点贴在右侧，随手添一张、换下一页。',
+      newNote: '新建',
+      newNoteTitle: '写一张新便签',
+      editNote: '编辑便签',
+      categories: '分类',
+      categoriesTitle: '分类与颜色',
+      categoriesHint: '给每种颜色一个含义：可以是优先级、状态、主题，或任何你的习惯。点击色块换颜色，改名后按回车或移开焦点保存。',
+      addCategory: '添加分类',
+      newCategoryPlaceholder: '例如：本周重点、等回复、灵感',
+      categoryName: '分类名称',
+      pickColor: '选择颜色',
+      colorMeaning: '分类颜色',
+      deleteCategory: '删除分类',
+      deleteCategoryConfirm: '确认删除',
+      deleteCategoryCancel: '取消',
+      categoryInUse: '还有便签在用这个分类，先换掉它们再删除',
+      categoryMin: '至少保留一个分类',
+      categoryLimitReached: '分类已达上限（24 个）',
+      deckLabel: '便签栈',
+      prev: '上一张',
+      next: '下一张',
+      goToNote: '查看第',
+      goToNoteSuffix: '张便签',
+      emptyTitle: '这里还没有便签',
+      emptyHint: '点「新建」亲手写一张，或者直接告诉 DSH：「把这件事记在右侧便签上」。',
+      emptyAction: '写第一张便签',
+      byUser: '我',
+      byDsh: 'DSH',
+      pin: '置顶',
+      pinTitle: '移到栈顶',
+      edit: '编辑',
+      delete: '删除',
+      deleteConfirm: '删除这张便签？',
+      cancel: '取消',
+      confirmDelete: '确认删除',
+      titleLabel: '标题（可选）',
+      titlePlaceholder: '给便签起个短标题',
+      contentLabel: '内容',
+      contentPlaceholder: '写点什么吧…… 支持多行',
+      saveChanges: '保存修改',
+      stickIt: '贴上去',
+      saving: '保存中…',
+      backToNotes: '返回便签',
+      timeJustNow: '刚刚',
+      timeMinutes: '分钟前',
+      timeHours: '小时前',
+      timeDays: '天前',
+      dateLocale: 'zh-CN',
+      noteCount: '张便签',
+      localOnly: '数据仅保存在本机',
+      dshHint: '直接对 DSH 说「记在便签里」，也能写入这里',
+      share: '发给对话',
+      shareTitle: '把便签发到其他对话',
+      shareHint: '发送后会放进目标对话的输入框，作为还没发送的草稿；草稿末尾会附上便签 ID 和本地索引路径，方便目标对话回查。',
+      shareSearch: '搜索对话…',
+      shareEmpty: '没有找到其他对话',
+      shareUntitled: '未命名对话',
+      shareBlank: '空白对话',
+      shareSending: '正在放入…',
+      shareSentPrefix: '已发到「',
+      shareSentSuffix: '」，内容已在输入框中，尚未发送',
+      shareFailed: '没能发到目标对话，请稍后再试',
+      shareBlocked: '目标对话暂时无法写入草稿，请稍后再试',
+      shareTargetChanged: '这个对话刚刚已归档或移出当前工作区，请重新选择。',
+      shareNavFailed: '草稿已放进目标对话，但自动跳转失败，请从侧边栏手动打开该对话。',
+      shareBadge: '便签',
+      shareSourceLabel: 'DSH 便签来源',
+      shareIndexLabel: '索引',
+      shareFootHint: '只写入草稿，不会自动发送',
+      openSidebar: '在侧栏查看',
+      details: '详情',
+      inlineEmpty: '还没有便签',
+      inlineEmptyHint: '写一张便签，或到侧栏查看全部。',
+      inlineLoading: '正在加载便签…',
+      syncIssue: '同步暂时中断，正在重试…',
+      retry: '重试',
+      loading: '正在加载便签…',
+      loadFailed: '加载便签失败，请稍后重试',
+      saveFailed: '操作没有成功，请稍后再试',
+      networkError: '无法连接便签服务',
+      errEmpty: '便签内容不能为空',
+      errContentLong: '内容太长了（最多 6000 字）',
+      errTitleLong: '标题太长了（最多 120 字）',
+      errColorNotFound: '这个分类已不存在，请重新选择',
+      errNoteNotFound: '这张便签已不存在，可能已被删除',
+      errCategoryInUse: '还有便签在使用这个分类，先换掉它们再删除',
+      errCategoryMin: '至少保留一个分类',
+      errCategoryLimit: '分类已达上限（24 个）',
+      errNoteLimit: '便签已达上限（100 张）',
+      errCategoryNameEmpty: '分类名称不能为空',
+      errCategoryNameLong: '分类名称太长了（最多 40 字）',
+      errInvalidColor: '颜色格式不正确',
+      errNothing: '没有需要修改的内容',
+      errForbidden: '没有权限访问便签服务',
+      errAuth: '便签服务尚未就绪，请稍后重试',
+      errGeneric: '操作没有成功，请稍后再试',
+    }
+
+    const en = {
+      title: 'Sticky notes',
+      guideTitle: 'Sticky notes',
+      guideDescription: 'Keep key points, to-dos and DSH reminders as a colorful sticky-note stack',
+      subtitle: 'Pin what matters beside the conversation. Add a note or flip to the next.',
+      newNote: 'New note',
+      newNoteTitle: 'Write a new note',
+      editNote: 'Edit note',
+      categories: 'Categories',
+      categoriesTitle: 'Categories & colors',
+      categoriesHint: 'Give every color a meaning — priority, status, topic, or anything that fits your workflow. Click a swatch to change its color; rename and press Enter or leave the field to save.',
+      addCategory: 'Add category',
+      newCategoryPlaceholder: 'e.g. This week, Waiting, Ideas',
+      categoryName: 'Category name',
+      pickColor: 'Pick color',
+      colorMeaning: 'Category color',
+      deleteCategory: 'Delete category',
+      deleteCategoryConfirm: 'Confirm delete',
+      deleteCategoryCancel: 'Cancel',
+      categoryInUse: 'Notes still use this category — reassign them first',
+      categoryMin: 'Keep at least one category',
+      categoryLimitReached: 'Category limit reached (24)',
+      deckLabel: 'Sticky note stack',
+      prev: 'Previous note',
+      next: 'Next note',
+      goToNote: 'Go to note',
+      goToNoteSuffix: '',
+      emptyTitle: 'No sticky notes yet',
+      emptyHint: 'Tap “New note” to write one, or tell DSH: “Put this on my sticky notes.”',
+      emptyAction: 'Write the first note',
+      byUser: 'Me',
+      byDsh: 'DSH',
+      pin: 'Pin',
+      pinTitle: 'Move to top',
+      edit: 'Edit',
+      delete: 'Delete',
+      deleteConfirm: 'Delete this note?',
+      cancel: 'Cancel',
+      confirmDelete: 'Delete',
+      titleLabel: 'Title (optional)',
+      titlePlaceholder: 'Give this note a short title',
+      contentLabel: 'Content',
+      contentPlaceholder: 'Write something… multi-line supported',
+      saveChanges: 'Save changes',
+      stickIt: 'Stick it',
+      saving: 'Saving…',
+      backToNotes: 'Back to notes',
+      timeJustNow: 'just now',
+      timeMinutes: 'min ago',
+      timeHours: 'h ago',
+      timeDays: 'd ago',
+      dateLocale: 'en-US',
+      noteCount: 'notes',
+      localOnly: 'Stored only on this device',
+      dshHint: 'You can also tell DSH: “Add this to my sticky notes.”',
+      share: 'Send to chat',
+      shareTitle: 'Send this note to another chat',
+      shareHint: 'It will be placed in the target chat’s input box as an unsent draft. The draft ends with the note ID and a local index path so the receiving chat can look up its source.',
+      shareSearch: 'Search chats…',
+      shareEmpty: 'No other chats found',
+      shareUntitled: 'Untitled chat',
+      shareBlank: 'Blank chat',
+      shareSending: 'Placing…',
+      shareSentPrefix: 'Sent to “',
+      shareSentSuffix: '”. It is in the input box as an unsent draft.',
+      shareFailed: 'Could not send the note to that chat. Please try again.',
+      shareBlocked: 'That chat cannot accept a draft right now. Please try again.',
+      shareTargetChanged: 'That chat was archived or left this workspace. Please choose another chat.',
+      shareNavFailed: 'The draft was added, but automatic navigation failed. Open that chat from the sidebar.',
+      shareBadge: 'Sticky note',
+      shareSourceLabel: 'DSH sticky note source',
+      shareIndexLabel: 'Index',
+      shareFootHint: 'Writes a draft only — it is never sent automatically',
+      openSidebar: 'Open in sidebar',
+      details: 'Details',
+      inlineEmpty: 'No sticky notes yet',
+      inlineEmptyHint: 'Write a note here, or open the sidebar for everything.',
+      inlineLoading: 'Loading sticky notes…',
+      syncIssue: 'Sync interrupted — retrying…',
+      retry: 'Retry',
+      loading: 'Loading sticky notes…',
+      loadFailed: 'Could not load sticky notes. Please retry.',
+      saveFailed: 'That did not work. Please try again.',
+      networkError: 'Cannot reach the sticky-notes service',
+      errEmpty: 'A sticky note cannot be empty',
+      errContentLong: 'That content is too long (max 6000 characters)',
+      errTitleLong: 'That title is too long (max 120 characters)',
+      errColorNotFound: 'That category no longer exists. Choose another one.',
+      errNoteNotFound: 'That sticky note no longer exists. It may have been deleted.',
+      errCategoryInUse: 'Notes still use this category. Reassign them first.',
+      errCategoryMin: 'At least one category must remain',
+      errCategoryLimit: 'Category limit reached (24)',
+      errNoteLimit: 'Sticky notes are full (100)',
+      errCategoryNameEmpty: 'Category name cannot be empty',
+      errCategoryNameLong: 'Category name is too long (max 40 characters)',
+      errInvalidColor: 'Color format is invalid',
+      errNothing: 'Nothing to update',
+      errForbidden: 'Not allowed to use the sticky-notes service',
+      errAuth: 'Sticky-notes service is not ready. Retry shortly.',
+      errGeneric: 'That did not work. Please try again.',
+    }
+
+    const ICONS = {
+      note: [
+        ['path', { d: 'M6 3h8.5L19 7.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z' }],
+        ['path', { d: 'M14.5 3v4.5H19' }],
+        ['path', { d: 'M8 12h7M8 16h4.5' }],
+      ],
+      plus: [['path', { d: 'M12 5v14M5 12h14' }]],
+      close: [['path', { d: 'M6 6l12 12M18 6L6 18' }]],
+      check: [['path', { d: 'M5 12.5l4.2 4.2L19 7' }]],
+      left: [['path', { d: 'M15 5l-7 7 7 7' }]],
+      right: [['path', { d: 'M9 5l7 7-7 7' }]],
+      back: [['path', { d: 'M19 12H5M11 6l-6 6 6 6' }]],
+      tag: [
+        ['path', { d: 'M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a2 2 0 0 1 0 2.8Z' }],
+        ['circle', { cx: '7.5', cy: '8.5', r: '1.3', fill: 'currentColor', stroke: 'none' }],
+      ],
+      edit: [
+        ['path', { d: 'M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z' }],
+        ['path', { d: 'M13.5 6.5l3 3' }],
+      ],
+      trash: [
+        ['path', { d: 'M4 7h16M9 7V4h6v3M6 7l1 12.5A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.5L18 7' }],
+        ['path', { d: 'M10 11v6M14 11v6' }],
+      ],
+      pin: [['path', { d: 'M12 20V5M6 11l6-6 6 6' }]],
+      user: [
+        ['circle', { cx: '12', cy: '8', r: '3.5' }],
+        ['path', { d: 'M5 20c.6-3.7 3.3-5.8 7-5.8s6.4 2.1 7 5.8' }],
+      ],
+      sparkles: [
+        ['path', { d: 'M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z' }],
+        ['path', { d: 'M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z' }],
+      ],
+      shield: [
+        ['path', { d: 'M12 21s7-3.7 7-9.2V5.5L12 3 5 5.5V11.8C5 17.3 12 21 12 21Z' }],
+        ['path', { d: 'M9 12l2.2 2.2L15.5 10' }],
+      ],
+      retry: [
+        ['path', { d: 'M20 11a8 8 0 1 0-2 6.3' }],
+        ['path', { d: 'M20 5v6h-6' }],
+      ],
+      send: [
+        ['path', { d: 'M21 3 10.5 13.5' }],
+        ['path', { d: 'M21 3l-6.5 18-4-8.5L2 8.5 21 3Z' }],
+      ],
+      search: [
+        ['circle', { cx: '11', cy: '11', r: '7' }],
+        ['path', { d: 'm20 20-4.2-4.2' }],
+      ],
+      chat: [
+        ['path', { d: 'M4 5h16v11H9l-5 4V5Z' }],
+        ['path', { d: 'M8 9h8M8 12h5' }],
+      ],
+      external: [
+        ['path', { d: 'M14 4h6v6' }],
+        ['path', { d: 'M20 4 11 13' }],
+        ['path', { d: 'M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6' }],
+      ],
+    }
+
+    const ERROR_KEYS = {
+      EMPTY_CONTENT: 'errEmpty',
+      CONTENT_TOO_LONG: 'errContentLong',
+      TITLE_TOO_LONG: 'errTitleLong',
+      COLOR_NOT_FOUND: 'errColorNotFound',
+      CATEGORY_NOT_FOUND: 'errColorNotFound',
+      NOTE_NOT_FOUND: 'errNoteNotFound',
+      CATEGORY_IN_USE: 'errCategoryInUse',
+      CATEGORY_MIN: 'errCategoryMin',
+      CATEGORY_LIMIT: 'errCategoryLimit',
+      NOTE_LIMIT: 'errNoteLimit',
+      CATEGORY_NAME_EMPTY: 'errCategoryNameEmpty',
+      CATEGORY_NAME_TOO_LONG: 'errCategoryNameLong',
+      INVALID_COLOR: 'errInvalidColor',
+      NOTHING_TO_UPDATE: 'errNothing',
+      NETWORK_ERROR: 'networkError',
+      BAD_RESPONSE: 'networkError',
+      FORBIDDEN: 'errForbidden',
+      AUTH_UNAVAILABLE: 'errAuth',
+      INTERNAL: 'errGeneric',
+      BAD_REQUEST: 'errGeneric',
+      BODY_TOO_LARGE: 'errGeneric',
+      INVALID_JSON: 'errGeneric',
+    }
+
+    function Icon({ name, size = 16 }) {
+      const parts = ICONS[name] || []
+      return h(
+        'svg',
+        {
+          className: 'dsn-icon',
+          width: size,
+          height: size,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          strokeWidth: 1.8,
+          strokeLinecap: 'round',
+          strokeLinejoin: 'round',
+          'aria-hidden': 'true',
+          focusable: 'false',
+        },
+        parts.map(([tag, attrs], index) => h(tag, { key: index, ...attrs })),
+      )
+    }
+
+    class ApiError extends Error {
+      constructor(code, message) {
+        super(message)
+        this.name = 'ApiError'
+        this.code = code
+      }
+    }
+
+    function directoryBase(baseUrl) {
+      try {
+        const url = new URL(baseUrl || 'http://dsh.internal/')
+        url.search = ''
+        url.hash = ''
+        if (!url.pathname.endsWith('/')) url.pathname += '/'
+        return url.href
+      } catch {
+        return 'http://dsh.internal/'
+      }
+    }
+
+    function apiUrl(endpoint) {
+      return new URL('sticky-notes/api/' + endpoint, directoryBase(document.baseURI)).href
+    }
+
+    async function api(endpoint, body, signal) {
+      let response
+      try {
+        response = await fetch(apiUrl(endpoint), {
+          method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body || {}),
+          signal,
+        })
+      } catch (error) {
+        if (error?.name === 'AbortError') throw error
+        throw new ApiError('NETWORK_ERROR', 'Unable to reach the sticky-notes service.')
+      }
+      let parsed
+      try {
+        parsed = await response.json()
+      } catch {
+        throw new ApiError('BAD_RESPONSE', 'The sticky-notes service returned an invalid response.')
+      }
+      if (!response.ok || parsed === null || typeof parsed !== 'object' || parsed.ok !== true) {
+        const failure = parsed && typeof parsed === 'object' && parsed.error ? parsed.error : {}
+        throw new ApiError(failure.code || ('HTTP_' + response.status), failure.message || 'Request failed.')
+      }
+      return parsed.value
+    }
+
+    function errorText(error, t) {
+      const code = error && typeof error === 'object' ? error.code : undefined
+      const key = ERROR_KEYS[code]
+      if (key !== undefined) return t(key)
+      if (error && typeof error.message === 'string' && error.message !== '') return error.message
+      return t('saveFailed')
+    }
+
+    function relativeTime(iso, t, now = Date.now()) {
+      const parsed = Date.parse(iso)
+      if (!Number.isFinite(parsed)) return ''
+      const diff = Math.max(0, now - parsed)
+      const minutes = Math.floor(diff / 60000)
+      if (minutes < 1) return t('timeJustNow')
+      if (minutes < 60) return `${minutes} ${t('timeMinutes')}`
+      const hours = Math.floor(minutes / 60)
+      if (hours < 24) return `${hours} ${t('timeHours')}`
+      const days = Math.floor(hours / 24)
+      if (days < 7) return `${days} ${t('timeDays')}`
+      const date = new Date(parsed)
+      try {
+        const options = { month: 'short', day: 'numeric' }
+        if (date.getFullYear() !== new Date(now).getFullYear()) options.year = 'numeric'
+        return date.toLocaleDateString(t('dateLocale') || 'zh-CN', options)
+      } catch {
+        return date.toLocaleDateString()
+      }
+    }
+
+    function fullTime(iso, t) {
+      try {
+        return new Date(iso).toLocaleString(t('dateLocale') || 'zh-CN')
+      } catch {
+        return String(iso)
+      }
+    }
+
+    function colorOf(note, paletteById) {
+      const category = paletteById.get(note.colorId)
+      return category?.color || '#64748b'
+    }
+
+    function categoryOf(note, paletteById) {
+      return paletteById.get(note.colorId) || { id: note.colorId, name: note.colorId, color: '#64748b' }
+    }
+
+    function suggestedColor(palette) {
+      const used = new Set((palette || []).map(item => String(item.color || '').toLowerCase()))
+      return SUGGESTED_COLORS.find(color => !used.has(color)) || SUGGESTED_COLORS[(palette || []).length % SUGGESTED_COLORS.length]
+    }
+
+    function defaultColorId(palette) {
+      const chosen = (palette || []).find(item => item.id === 'note') || (palette || [])[(palette || []).length - 1] || (palette || [])[0]
+      return chosen ? chosen.id : ''
+    }
+
+    function promptForNote(note, category, t, indexFile) {
+      const label = `${t('shareBadge')} · ${category.name || category.id}`
+      const lines = [`[${label}]`]
+      if (note.title && note.title.trim() !== '') lines.push(note.title.trim())
+      lines.push(note.content)
+      const body = lines.join('\n\n')
+      if (typeof indexFile !== 'string' || indexFile.trim() === '') return body
+      return `${body}\n\n---\n${t('shareSourceLabel')} · ID: ${note.id}\n${t('shareIndexLabel')}: ${indexFile.trim()}`
+    }
+
+    const CSS = `
+.dsn-root{
+  --dsn-text:var(--dsw-alias-label-primary,#1f2937);
+  --dsn-text-2:var(--dsw-alias-label-secondary,#475569);
+  --dsn-text-3:var(--dsw-alias-label-tertiary,#64748b);
+  --dsn-border:var(--dsw-alias-border-l1,rgba(15,23,42,.11));
+  --dsn-card:var(--dsw-alias-card-fill,#ffffff);
+  --dsn-hover:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.055));
+  --dsn-danger:var(--dsw-alias-state-error-primary,#dc2626);
+  --dsn-warn:var(--dsw-alias-state-warn-primary,#b45309);
+  box-sizing:border-box;width:100%;min-height:100%;container-type:inline-size;color:var(--dsn-text);font-size:13px;line-height:1.5;text-align:left
+}
+.dsn-root *,.dsn-root *::before,.dsn-root *::after{box-sizing:border-box}
+.dsn-root button,.dsn-root input,.dsn-root textarea{font-family:inherit}
+.dsn-sheet{width:100%;max-width:584px;margin:0 auto;padding:20px 24px 32px}
+.dsn-icon{display:block;flex:none}
+.dsn-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:4px}
+.dsn-heading{min-width:0;flex:1 1 220px}
+.dsn-title-row{display:flex;align-items:center;gap:9px;min-width:0}
+.dsn-logo{width:32px;height:32px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#fbbf24,#f97316);box-shadow:0 8px 16px -8px rgba(234,88,12,.65);flex:none}
+.dsn-title{margin:0;font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--dsn-text)}
+.dsn-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;color:var(--dsn-text-2);background:var(--dsn-hover);border:1px solid var(--dsn-border);font-variant-numeric:tabular-nums;flex:none}
+.dsn-subtitle{margin:7px 0 0;color:var(--dsn-text-2);font-size:12px;line-height:1.55}
+.dsn-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;flex-wrap:wrap}
+.dsn-btn{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 13px;margin:0;font-size:12px;font-weight:600;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;background:transparent;color:var(--dsn-text);transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s,filter .15s}
+.dsn-btn:active:not(:disabled){transform:translateY(1px)}
+.dsn-btn:disabled{opacity:.48;cursor:not-allowed}
+.dsn-btn-primary{color:#fff;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 7px 14px -7px rgba(234,88,12,.58)}
+.dsn-btn-primary:hover:not(:disabled){filter:brightness(1.04);box-shadow:0 9px 16px -7px rgba(234,88,12,.62)}
+.dsn-btn-ghost{color:var(--dsn-text-2);background:color-mix(in srgb,var(--dsn-card) 72%,transparent);border-color:var(--dsn-border)}
+.dsn-btn-ghost:hover:not(:disabled){color:var(--dsn-text);background:var(--dsn-hover)}
+.dsn-btn-danger{color:#fff;background:var(--dsn-danger)}
+.dsn-btn-danger:hover:not(:disabled){filter:brightness(1.06)}
+.dsn-btn-sm{padding:5px 9px;font-size:11px;border-radius:8px}
+.dsn-root button:focus-visible,.dsn-root input:focus-visible,.dsn-root textarea:focus-visible,.dsn-root [tabindex]:focus-visible{outline:2px solid var(--dsw-alias-link,#2563eb);outline-offset:2px}
+.dsn-notice{margin-top:12px;display:flex;align-items:flex-start;gap:8px;border-radius:11px;padding:8px 9px 8px 10px;background:color-mix(in srgb,var(--dsn-danger) 8%,var(--dsn-card));border:1px solid color-mix(in srgb,var(--dsn-danger) 24%,var(--dsn-border));color:var(--dsn-text);font-size:12px;line-height:1.55}
+.dsn-notice-icon{width:17px;height:17px;border-radius:50%;background:var(--dsn-danger);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none;margin-top:1px}
+.dsn-notice-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.dsn-notice-close{appearance:none;border:0;background:transparent;color:var(--dsn-text-2);padding:3px;margin:-2px -2px 0 0;border-radius:6px;cursor:pointer;display:inline-flex;flex:none}
+.dsn-notice-close:hover{background:var(--dsn-hover);color:var(--dsn-text)}
+.dsn-sync{margin-top:12px;display:flex;align-items:center;gap:6px;font-size:11px;line-height:16px;color:var(--dsn-warn)}
+.dsn-spin{display:inline-flex;animation:dsnSpin 1.1s linear infinite}
+.dsn-center{margin-top:16px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:36px 20px;text-align:center;color:var(--dsn-text-2);border:1px dashed var(--dsn-border);border-radius:20px;background:color-mix(in srgb,var(--dsn-card) 55%,transparent)}
+.dsn-spinner{width:24px;height:24px;border-radius:50%;border:2px solid var(--dsn-border);border-top-color:#f59e0b;animation:dsnSpin .8s linear infinite}
+.dsn-center-text{margin:0;font-size:12px;line-height:1.65}
+.dsn-legend{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.dsn-legend-item{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:4px 9px;border-radius:999px;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 65%,transparent);color:var(--dsn-text-2);font-size:11px;line-height:16px}
+.dsn-legend-item[data-active="true"]{border-color:color-mix(in srgb,var(--dsn-accent) 48%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-accent) 10%,var(--dsn-card));color:var(--dsn-text)}
+.dsn-legend-label{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--dsn-accent) 16%,transparent)}
+.dsn-stack{position:relative;padding-bottom:24px;isolation:isolate}
+.dsn-layer{position:absolute;left:0;right:0;top:0;bottom:24px;border-radius:20px;border:1px solid color-mix(in srgb,var(--dsn-accent) 24%,var(--dsn-border));background-color:var(--dsn-card);background-image:linear-gradient(160deg,color-mix(in srgb,var(--dsn-accent) 13%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 4%,var(--dsn-card)));box-shadow:0 8px 16px -10px rgba(15,23,42,.22);pointer-events:none;transform-origin:50% 100%;transition:transform .22s ease,opacity .22s ease}
+.dsn-layer-1{transform:translateY(10px) scale(.968);opacity:.88;z-index:1}
+.dsn-layer-2{transform:translateY(19px) scale(.938);opacity:.68;z-index:0}
+.dsn-card{position:relative;z-index:2;border-radius:20px;min-height:270px;padding:22px 24px 16px;display:flex;flex-direction:column;background-color:var(--dsn-card);background-image:linear-gradient(155deg,color-mix(in srgb,var(--dsn-accent) 13%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 4%,var(--dsn-card)));border:1px solid color-mix(in srgb,var(--dsn-accent) 29%,var(--dsn-border));box-shadow:0 18px 34px -18px rgba(15,23,42,.28),0 5px 12px -6px rgba(15,23,42,.12);transform-origin:50% 100%;animation:dsnCardIn .22s cubic-bezier(.2,.8,.2,1)}
+.dsn-card::before{content:"";position:absolute;top:10px;left:26px;width:46px;height:4px;border-radius:999px;background:var(--dsn-accent);opacity:.9}
+.dsn-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;margin-top:2px}
+.dsn-tag{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;border:1px solid color-mix(in srgb,var(--dsn-accent) 34%,transparent);background:color-mix(in srgb,var(--dsn-accent) 13%,transparent);color:var(--dsn-text);border-radius:999px;padding:4px 10px 4px 8px;font-size:11px;font-weight:600;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsn-meta{display:flex;align-items:center;gap:8px;color:var(--dsn-text-3);font-size:11px;flex:none}
+.dsn-author{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 70%,transparent);font-weight:600;color:var(--dsn-text-2);line-height:16px;white-space:nowrap}
+.dsn-author[data-by="dsh"]{color:color-mix(in srgb,var(--dsn-accent) 55%,var(--dsn-text));border-color:color-mix(in srgb,var(--dsn-accent) 34%,var(--dsn-border))}
+.dsn-time{white-space:nowrap}
+.dsn-note-title{margin:18px 0 0;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.4;color:var(--dsn-text);overflow-wrap:anywhere;word-break:break-word}
+.dsn-note-content{margin-top:15px;margin-bottom:18px;font-size:15px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:var(--dsn-text);max-height:min(42vh,340px);overflow:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsn-accent) 32%,transparent) transparent}
+.dsn-note-title + .dsn-note-content{margin-top:10px}
+.dsn-note-content::-webkit-scrollbar{width:6px}
+.dsn-note-content::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dsn-accent) 30%,transparent);border-radius:999px}
+.dsn-note-content::-webkit-scrollbar-track{background:transparent}
+.dsn-card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;border-top:1px dashed color-mix(in srgb,var(--dsn-accent) 25%,var(--dsn-border))}
+.dsn-foot-hint{display:inline-flex;align-items:center;gap:5px;color:var(--dsn-text-3);font-size:11px;line-height:16px;white-space:nowrap}
+.dsn-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-left:auto;flex-wrap:wrap}
+.dsn-icon-btn{appearance:none;border:0;background:transparent;color:var(--dsn-text-2);font-size:11px;font-weight:500;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;margin:0;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.dsn-icon-btn:hover:not(:disabled){background:color-mix(in srgb,var(--dsn-accent) 11%,var(--dsn-hover));color:var(--dsn-text)}
+.dsn-icon-btn:disabled{opacity:.42;cursor:not-allowed}
+.dsn-icon-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--dsn-danger) 10%,transparent);color:var(--dsn-danger)}
+.dsn-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;color:var(--dsn-danger);font-size:12px;font-weight:600;line-height:18px}
+.dsn-confirm-btns{display:flex;align-items:center;gap:6px;margin-left:auto}
+.dsn-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.dsn-nav{appearance:none;width:34px;height:34px;border-radius:999px;border:1px solid var(--dsn-border);background:var(--dsn-card);color:var(--dsn-text-2);display:inline-flex;align-items:center;justify-content:center;padding:0;margin:0;cursor:pointer;flex:none;transition:background .15s,color .15s,transform .12s,border-color .15s}
+.dsn-nav:hover:not(:disabled){background:var(--dsn-hover);color:var(--dsn-text);border-color:color-mix(in srgb,var(--dsn-border) 60%,var(--dsn-text-3))}
+.dsn-nav:active:not(:disabled){transform:scale(.95)}
+.dsn-nav:disabled{opacity:.32;cursor:default}
+.dsn-pager-mid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.dsn-counter{font-size:12px;font-weight:600;color:var(--dsn-text-2);font-variant-numeric:tabular-nums;letter-spacing:.02em;white-space:nowrap}
+.dsn-dots{display:flex;align-items:center;justify-content:center;gap:5px;max-width:260px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.dsn-dots::-webkit-scrollbar{display:none}
+.dsn-page-dot{appearance:none;border:0;padding:0;margin:0;width:6px;height:6px;border-radius:999px;background:var(--dsn-accent);opacity:.32;cursor:pointer;flex:none;transition:width .18s ease,opacity .18s ease}
+.dsn-page-dot:hover{opacity:.66}
+.dsn-page-dot[data-active="true"]{width:18px;opacity:1}
+.dsn-footnote{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;color:var(--dsn-text-3);font-size:11px;line-height:1.55;text-align:center;flex-wrap:wrap}
+.dsn-empty{margin-top:18px;min-height:320px;border-radius:22px;border:1px dashed color-mix(in srgb,#f59e0b 38%,var(--dsn-border));background-color:var(--dsn-card);background-image:radial-gradient(circle at 50% 0%,rgba(251,191,36,.15),transparent 60%);padding:34px 24px 30px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.dsn-empty-icon{width:58px;height:58px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;color:#d97706;background:color-mix(in srgb,#f59e0b 16%,var(--dsn-card));border:1px solid color-mix(in srgb,#f59e0b 27%,var(--dsn-border));box-shadow:0 12px 24px -16px rgba(180,83,9,.5);margin-bottom:4px;transform:rotate(-4deg)}
+.dsn-empty-title{margin:0;font-size:16px;line-height:1.4;font-weight:700;color:var(--dsn-text)}
+.dsn-empty-hint{margin:0 0 10px;max-width:390px;color:var(--dsn-text-2);font-size:12px;line-height:1.7}
+.dsn-editor{margin-top:16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--dsn-accent) 30%,var(--dsn-border));background-color:var(--dsn-card);background-image:linear-gradient(155deg,color-mix(in srgb,var(--dsn-accent) 11%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 2%,var(--dsn-card)));box-shadow:0 16px 32px -22px rgba(15,23,42,.32);padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+.dsn-editor-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dsn-editor-title{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--dsn-text)}
+.dsn-field{display:flex;flex-direction:column;gap:6px;margin:0;min-width:0}
+.dsn-label{font-size:11px;font-weight:600;color:var(--dsn-text-2);letter-spacing:.02em;line-height:16px}
+.dsn-input,.dsn-textarea{box-sizing:border-box;width:100%;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 82%,transparent);color:var(--dsn-text);border-radius:12px;padding:10px 12px;margin:0;font-size:13px;line-height:1.6;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.dsn-input{height:40px}
+.dsn-textarea{min-height:190px;max-height:52vh;resize:vertical;white-space:pre-wrap}
+.dsn-input::placeholder,.dsn-textarea::placeholder{color:var(--dsn-text-3);opacity:.78}
+.dsn-input:focus,.dsn-textarea:focus{border-color:color-mix(in srgb,var(--dsn-accent) 55%,var(--dsn-border));box-shadow:0 0 0 3px color-mix(in srgb,var(--dsn-accent) 15%,transparent);background:var(--dsn-card)}
+.dsn-textarea-wrap{position:relative}
+.dsn-textarea-wrap .dsn-textarea{padding-bottom:28px}
+.dsn-counter{position:absolute;right:10px;bottom:8px;font-size:10px;line-height:14px;color:var(--dsn-text-3);font-variant-numeric:tabular-nums;pointer-events:none;background:color-mix(in srgb,var(--dsn-card) 78%,transparent);padding:0 4px;border-radius:4px}
+.dsn-color-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.dsn-color-choices{display:flex;flex-wrap:wrap;gap:6px}
+.dsn-color-choice{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:6px 10px;margin:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsn-accent) 26%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-accent) 6%,var(--dsn-card));color:var(--dsn-text-2);font-size:11px;line-height:16px;cursor:pointer;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+.dsn-color-choice:hover:not(:disabled){border-color:color-mix(in srgb,var(--dsn-accent) 52%,var(--dsn-border));color:var(--dsn-text)}
+.dsn-color-choice[aria-pressed="true"]{border-color:var(--dsn-accent);color:var(--dsn-text);background:color-mix(in srgb,var(--dsn-accent) 15%,var(--dsn-card));box-shadow:0 0 0 2px color-mix(in srgb,var(--dsn-accent) 15%,transparent);font-weight:600}
+.dsn-color-choice:disabled{opacity:.6;cursor:default}
+.dsn-choice-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsn-choice-check{display:inline-flex;color:var(--dsn-accent);flex:none}
+.dsn-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px;flex-wrap:wrap}
+.dsn-editor-actions .dsn-btn{padding:9px 16px}
+.dsn-categories{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.dsn-cat-hint{margin:0 0 2px;color:var(--dsn-text-2);font-size:12px;line-height:1.7}
+.dsn-cat-list{display:flex;flex-direction:column;gap:8px}
+.dsn-cat-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--dsn-accent) 25%,var(--dsn-border));background-color:var(--dsn-card);background-image:linear-gradient(145deg,color-mix(in srgb,var(--dsn-accent) 8%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 2%,var(--dsn-card)))}
+.dsn-color-picker{appearance:none;-webkit-appearance:none;width:32px;height:32px;padding:0;margin:0;border:0;border-radius:10px;background:transparent;cursor:pointer;flex:none;overflow:hidden}
+.dsn-color-picker::-webkit-color-swatch-wrapper{padding:0}
+.dsn-color-picker::-webkit-color-swatch{border:1px solid rgba(15,23,42,.18);border-radius:9px}
+.dsn-cat-fields{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dsn-cat-name-input{appearance:none;border:1px solid transparent;background:transparent;color:var(--dsn-text);font-size:13px;font-weight:600;line-height:1.4;padding:4px 6px;margin:0 -6px;border-radius:8px;min-width:0;width:calc(100% + 12px);outline:none;transition:background .15s,border-color .15s,box-shadow .15s}
+.dsn-cat-name-input:hover{background:var(--dsn-hover)}
+.dsn-cat-name-input:focus{background:var(--dsn-card);border-color:color-mix(in srgb,var(--dsn-accent) 45%,var(--dsn-border));box-shadow:0 0 0 3px color-mix(in srgb,var(--dsn-accent) 13%,transparent)}
+.dsn-cat-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;line-height:14px;color:var(--dsn-text-3)}
+.dsn-cat-code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--dsn-text-3)}
+.dsn-cat-dot-sep{opacity:.45}
+.dsn-cat-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-left:auto;flex:none;flex-wrap:wrap}
+.dsn-cat-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;margin-top:2px;border-radius:14px;border:1px dashed var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 60%,transparent)}
+.dsn-cat-add-label{width:100%;font-size:11px;font-weight:600;line-height:16px;color:var(--dsn-text-2)}
+.dsn-cat-add .dsn-input{flex:1 1 180px;width:auto;min-width:0;height:36px;padding:7px 10px}
+.dsn-cat-add .dsn-btn{height:36px}
+@keyframes dsnCardIn{from{opacity:.65;transform:translateY(6px) scale(.988)}to{opacity:1;transform:none}}
+@keyframes dsnSpin{to{transform:rotate(360deg)}}
+@container (max-width:430px){
+  .dsn-sheet{padding:16px 14px 24px}
+  .dsn-top{gap:10px}
+  .dsn-subtitle{font-size:11px}
+  .dsn-card{padding:20px 16px 14px;border-radius:16px;min-height:235px}
+  .dsn-layer{border-radius:16px}
+  .dsn-card::before{left:18px}
+  .dsn-foot-hint{display:none}
+  .dsn-card-actions{width:100%;justify-content:flex-end}
+  .dsn-icon-btn{padding:6px}
+  .dsn-icon-btn > span{display:none}
+  .dsn-card-actions .dsn-icon-btn{width:30px;height:30px;padding:0}
+  .dsn-editor{padding:18px 14px 14px}
+  .dsn-cat-row{padding:9px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dsn-card,.dsn-layer,.dsn-btn,.dsn-nav,.dsn-page-dot{animation:none!important;transition:none!important}
+  .dsn-spinner,.dsn-spin{animation:none!important}
+}
+.dsi-root{
+  --dsi-text:var(--dsw-alias-label-primary,#1f2937);
+  --dsi-text-2:var(--dsw-alias-label-secondary,#475569);
+  --dsi-text-3:var(--dsw-alias-label-tertiary,#64748b);
+  --dsi-border:var(--dsw-alias-border-l1,rgba(15,23,42,.11));
+  --dsi-card:var(--dsw-alias-card-fill,#ffffff);
+  --dsi-hover:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.055));
+  --dsi-warn:var(--dsw-alias-state-warn-primary,#b45309);
+  --dsi-danger:var(--dsw-alias-state-error-primary,#dc2626);
+  box-sizing:border-box;width:100%;color:var(--dsi-text);font-size:12px;line-height:1.55;text-align:left
+}
+.dsi-root *{box-sizing:border-box}
+.dsi-root button{font-family:inherit}
+.dsi-root .dsn-icon{display:block;flex:none}
+.dsi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.dsi-top-title{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsi-text-2);font-size:11px;font-weight:600;line-height:16px}
+.dsi-top-title-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsi-top-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
+.dsi-btn{appearance:none;border:0;margin:0;padding:4px 7px;border-radius:8px;background:transparent;color:var(--dsi-text-2);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;line-height:16px;cursor:pointer;white-space:nowrap}
+.dsi-btn:hover:not(:disabled){background:var(--dsi-hover);color:var(--dsi-text)}
+.dsi-btn:disabled{opacity:.42;cursor:not-allowed}
+.dsi-btn-accent{color:var(--dsi-text)}
+.dsi-btn-delete{color:var(--dsi-danger)}
+.dsi-btn-delete:hover:not(:disabled){background:color-mix(in srgb,var(--dsi-danger) 10%,transparent);color:var(--dsi-danger)}
+.dsi-btn-danger{color:#fff;background:var(--dsi-danger)}
+.dsi-btn-danger:hover:not(:disabled){color:#fff;background:color-mix(in srgb,var(--dsi-danger) 88%,#000)}
+.dsi-btn:focus-visible,.dsi-nav:focus-visible{outline:2px solid var(--dsw-alias-link,#2563eb);outline-offset:2px}
+.dsi-card{--dsi-accent:#f59e0b;position:relative;border-radius:14px;padding:13px 14px 9px;display:flex;flex-direction:column;background-color:var(--dsi-card);background-image:linear-gradient(155deg,color-mix(in srgb,var(--dsi-accent) 12%,var(--dsi-card)),color-mix(in srgb,var(--dsi-accent) 3%,var(--dsi-card)));border:1px solid color-mix(in srgb,var(--dsi-accent) 28%,var(--dsi-border));box-shadow:0 12px 24px -18px rgba(15,23,42,.25),0 3px 8px -6px rgba(15,23,42,.1);animation:dsnCardIn .18s ease}
+.dsi-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.dsi-tag{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsi-accent) 34%,transparent);background:color-mix(in srgb,var(--dsi-accent) 13%,transparent);color:var(--dsi-text);font-size:10px;font-weight:600;line-height:16px}
+.dsi-tag-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsi-dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none;background:var(--dsi-accent)}
+.dsi-meta{display:flex;align-items:center;gap:5px;flex:none;color:var(--dsi-text-3);font-size:10px;line-height:14px}
+.dsi-author{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;border:1px solid var(--dsi-border);background:color-mix(in srgb,var(--dsi-card) 68%,transparent);color:var(--dsi-text-2);font-weight:600;line-height:16px;white-space:nowrap}
+.dsi-author[data-by="dsh"]{color:color-mix(in srgb,var(--dsi-accent) 55%,var(--dsi-text));border-color:color-mix(in srgb,var(--dsi-accent) 34%,var(--dsi-border))}
+.dsi-note-title{margin:9px 0 0;font-size:13px;line-height:1.45;font-weight:700;color:var(--dsi-text);overflow-wrap:anywhere}
+.dsi-content{margin:7px 0 9px;max-height:132px;overflow:auto;padding-right:2px;color:var(--dsi-text);font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--dsi-accent) 32%,transparent) transparent}
+.dsi-note-title + .dsi-content{margin-top:5px}
+.dsi-content::-webkit-scrollbar{width:5px}
+.dsi-content::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dsi-accent) 30%,transparent);border-radius:999px}
+.dsi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--dsi-accent) 24%,var(--dsi-border))}
+.dsi-foot-hint{display:inline-flex;align-items:center;gap:4px;color:var(--dsi-text-3);font-size:10px;line-height:16px;white-space:nowrap}
+.dsi-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:1px;margin-left:auto;flex-wrap:wrap}
+.dsi-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;color:var(--dsi-danger);font-size:11px;font-weight:600;line-height:16px}
+.dsi-confirm-text{min-width:0;overflow-wrap:anywhere}
+.dsi-confirm-btns{display:flex;align-items:center;gap:6px;margin-left:auto}
+.dsi-confirm-btns .dsi-btn{padding:5px 9px;border-radius:8px}
+.dsi-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.dsi-nav{appearance:none;width:26px;height:26px;border-radius:999px;padding:0;margin:0;border:1px solid var(--dsi-border);background:var(--dsi-card);color:var(--dsi-text-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .15s,color .15s,border-color .15s}
+.dsi-nav:hover:not(:disabled){background:var(--dsi-hover);color:var(--dsi-text);border-color:color-mix(in srgb,var(--dsi-border) 60%,var(--dsi-text-3))}
+.dsi-nav:disabled{opacity:.32;cursor:default}
+.dsi-mid{display:flex;align-items:center;gap:7px;min-width:0}
+.dsi-counter{font-size:10px;font-weight:600;color:var(--dsi-text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dsi-dots{display:flex;align-items:center;gap:4px;max-width:140px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.dsi-dots::-webkit-scrollbar{display:none}
+.dsi-page-dot{appearance:none;border:0;padding:0;margin:0;width:5px;height:5px;border-radius:999px;background:var(--dsi-accent);opacity:.32;cursor:pointer;flex:none;transition:width .18s ease,opacity .18s ease}
+.dsi-page-dot:hover{opacity:.66}
+.dsi-page-dot[data-active="true"]{width:15px;opacity:1}
+.dsi-empty{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0 2px}
+.dsi-empty-icon{width:34px;height:34px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;color:#d97706;background:color-mix(in srgb,#f59e0b 16%,var(--dsi-card));border:1px solid color-mix(in srgb,#f59e0b 27%,var(--dsi-border));flex:none}
+.dsi-empty-text{flex:1;min-width:120px}
+.dsi-empty-title{margin:0;font-size:12px;font-weight:700;color:var(--dsi-text)}
+.dsi-empty-hint{margin:2px 0 0;font-size:11px;line-height:1.5;color:var(--dsi-text-3)}
+.dsi-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;color:var(--dsi-text-2);font-size:11px}
+.dsi-status .dsn-spinner,.dsi-empty .dsn-spinner,.dsn-share-empty .dsn-spinner{width:16px;height:16px;border-width:2px;border-color:var(--dsi-border);border-top-color:#f59e0b}
+.dsi-notice{margin-bottom:8px;display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:9px;border:1px solid color-mix(in srgb,var(--dsi-warn) 24%,var(--dsi-border));background:color-mix(in srgb,var(--dsi-warn) 8%,transparent);color:var(--dsi-warn);font-size:11px;line-height:1.55}
+.dsi-notice-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.dsi-notice-close{appearance:none;border:0;background:transparent;color:inherit;padding:1px;margin-left:auto;display:inline-flex;border-radius:5px;cursor:pointer}
+.dsi-editor-host.dsn-root{min-height:0;container-type:normal;font-size:13px;line-height:1.5}
+.dsi-editor-host .dsn-editor{margin-top:0}
+.dsi-editor-host .dsn-textarea{min-height:140px;max-height:36vh}
+.dsn-share-overlay{
+  --dsn-text:var(--dsw-alias-label-primary,#1f2937);
+  --dsn-text-2:var(--dsw-alias-label-secondary,#475569);
+  --dsn-text-3:var(--dsw-alias-label-tertiary,#64748b);
+  --dsn-border:var(--dsw-alias-border-l1,rgba(15,23,42,.11));
+  --dsn-card:var(--dsw-alias-card-fill,#ffffff);
+  --dsn-hover:var(--dsw-alias-interactive-bg-hover,rgba(15,23,42,.055));
+  position:fixed;inset:0;z-index:10000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:var(--dsn-text);font-size:13px;line-height:1.5;text-align:left
+}
+.dsn-share-overlay *{box-sizing:border-box}
+.dsn-share-overlay button,.dsn-share-overlay input{font-family:inherit}
+.dsn-share-overlay .dsn-icon{display:block;flex:none}
+.dsn-share-modal{width:min(480px,100%);max-height:min(680px,88vh);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;border:1px solid var(--dsn-border);background:var(--dsn-card);box-shadow:0 34px 72px -24px rgba(15,23,42,.52),0 12px 24px -14px rgba(15,23,42,.22);animation:dsnCardIn .18s ease}
+.dsn-share-head{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 10px}
+.dsn-share-head-icon{width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 8px 16px -9px rgba(234,88,12,.65);flex:none}
+.dsn-share-heading{flex:1;min-width:0}
+.dsn-share-title{margin:0;color:var(--dsn-text);font-size:15px;line-height:1.45;font-weight:700}
+.dsn-share-hint{margin:4px 0 0;color:var(--dsn-text-2);font-size:11px;line-height:1.65}
+.dsn-share-close{appearance:none;border:0;padding:5px;margin:-3px -3px 0 0;border-radius:8px;background:transparent;color:var(--dsn-text-2);display:inline-flex;cursor:pointer;flex:none}
+.dsn-share-close:hover:not(:disabled){background:var(--dsn-hover);color:var(--dsn-text)}
+.dsn-share-close:disabled{opacity:.4;cursor:default}
+.dsn-share-preview{--dsn-accent:#f59e0b;margin:2px 18px 10px;padding:9px 11px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dsn-accent) 28%,var(--dsn-border));background-color:var(--dsn-card);background-image:linear-gradient(155deg,color-mix(in srgb,var(--dsn-accent) 11%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 3%,var(--dsn-card)));display:flex;flex-direction:column;gap:4px;max-height:150px;overflow:auto}
+.dsn-share-preview .dsn-tag{align-self:flex-start}
+.dsn-share-note-title{font-size:12px;font-weight:700;line-height:1.5;color:var(--dsn-text);overflow-wrap:anywhere}
+.dsn-share-note-content{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dsn-text-2);font-size:11px;line-height:1.65}
+.dsn-share-search{display:flex;align-items:center;gap:7px;height:36px;margin:0 18px 10px;padding:0 10px;border-radius:10px;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 82%,transparent);color:var(--dsn-text-3);flex:none}
+.dsn-share-search:focus-within{border-color:rgba(245,158,11,.55);box-shadow:0 0 0 3px rgba(245,158,11,.13)}
+.dsn-share-search-input{flex:1;min-width:0;height:32px;padding:0;margin:0;border:0;outline:0;background:transparent;color:var(--dsn-text);font-size:12px;line-height:32px}
+.dsn-share-search-input::placeholder{color:var(--dsn-text-3);opacity:.8}
+.dsn-share-error{margin:0 18px 8px;padding:7px 9px;border-radius:9px;border:1px solid rgba(220,38,38,.24);background:rgba(220,38,38,.07);color:var(--dsn-text);font-size:11px;line-height:1.6}
+.dsn-share-list{flex:1;min-height:110px;overflow-y:auto;padding:0 10px 8px;display:flex;flex-direction:column;gap:2px}
+.dsn-share-target{appearance:none;display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--dsn-text);text-align:left;cursor:pointer}
+.dsn-share-target:hover:not(:disabled){background:var(--dsn-hover)}
+.dsn-share-target:focus-visible{outline:2px solid var(--dsw-alias-link,#2563eb);outline-offset:-2px}
+.dsn-share-target:disabled{opacity:.55;cursor:default}
+.dsn-share-target-icon{width:28px;height:28px;border-radius:9px;background:var(--dsn-hover);display:inline-flex;align-items:center;justify-content:center;color:var(--dsn-text-2);flex:none}
+.dsn-share-target-icon .dsn-spinner{width:14px;height:14px;border-width:2px}
+.dsn-share-target-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.dsn-share-target-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsn-text);font-size:12px;font-weight:600;line-height:1.5}
+.dsn-share-target-meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsn-text-3);font-size:10px;line-height:1.45}
+.dsn-share-target-go{flex:none;display:inline-flex;align-items:center;color:var(--dsn-text-3);font-size:10px;white-space:nowrap}
+.dsn-share-empty{margin:auto;padding:20px 12px;text-align:center;color:var(--dsn-text-3);font-size:11px}
+.dsn-share-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 18px 14px;border-top:1px solid var(--dsn-border);color:var(--dsn-text-3);font-size:10px;line-height:1.5}
+@media (max-width:560px){.dsn-share-overlay{padding:12px}.dsn-share-modal{border-radius:16px}}
+@media (prefers-reduced-motion:reduce){
+  .dsi-card,.dsn-share-modal,.dsn-share-target,.dsi-nav,.dsi-page-dot,.dsi-btn{animation:none!important;transition:none!important}
+}
+`
+
+    function ensureStyle() {
+      const existing = document.querySelector('style[data-plugin="' + ID + '"]')
+      if (existing !== null) return existing
+      const style = document.createElement('style')
+      style.dataset.plugin = ID
+      style.textContent = CSS
+      document.head.appendChild(style)
+      return style
+    }
+
+    function NoteCard({
+      note,
+      category,
+      total,
+      t,
+      busy,
+      confirming,
+      onEdit,
+      onPin,
+      onShare,
+      onAskDelete,
+      onCancelDelete,
+      onConfirmDelete,
+    }) {
+      const accentStyle = { '--dsn-accent': category.color }
+      return h(
+        'article',
+        {
+          className: 'dsn-card',
+          style: accentStyle,
+          'aria-label': `${category.name || category.id}: ${note.title || note.content.slice(0, 48)}`,
+        },
+        h(
+          'div',
+          { className: 'dsn-card-top' },
+          h(
+            'span',
+            { className: 'dsn-tag', title: category.name || category.id },
+            h('span', { className: 'dsn-dot', style: { background: category.color } }),
+            h('span', { className: 'dsn-tag-label' }, category.name || category.id),
+          ),
+          h(
+            'div',
+            { className: 'dsn-meta' },
+            h(
+              'span',
+              { className: 'dsn-author', 'data-by': note.updatedBy },
+              h(Icon, { name: note.updatedBy === 'dsh' ? 'sparkles' : 'user', size: 13 }),
+              note.updatedBy === 'dsh' ? t('byDsh') : t('byUser'),
+            ),
+            h('span', { className: 'dsn-time', title: fullTime(note.updatedAt, t) }, relativeTime(note.updatedAt, t)),
+          ),
+        ),
+        note.title ? h('h3', { className: 'dsn-note-title' }, note.title) : null,
+        h('div', { className: 'dsn-note-content' }, note.content),
+        h(
+          'div',
+          { className: 'dsn-card-foot' },
+          confirming
+            ? h(
+                'div',
+                { className: 'dsn-confirm', role: 'alert' },
+                h('span', { className: 'dsn-confirm-text' }, t('deleteConfirm')),
+                h(
+                  'div',
+                  { className: 'dsn-confirm-btns' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                      onClick: onCancelDelete,
+                      disabled: busy,
+                    },
+                    t('cancel'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-btn dsn-btn-danger dsn-btn-sm',
+                      onClick: onConfirmDelete,
+                      disabled: busy,
+                    },
+                    t('confirmDelete'),
+                  ),
+                ),
+              )
+            : h(
+                React.Fragment,
+                null,
+                h(
+                  'span',
+                  { className: 'dsn-foot-hint' },
+                  h(Icon, { name: 'shield', size: 13 }),
+                  t('localOnly'),
+                ),
+                h(
+                  'div',
+                  { className: 'dsn-card-actions' },
+                  !note.pinnedAt
+                    ? h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'dsn-icon-btn',
+                          onClick: onPin,
+                          disabled: busy,
+                          title: t('pinTitle'),
+                          'aria-label': t('pinTitle'),
+                        },
+                        h(Icon, { name: 'pin', size: 15 }),
+                        h('span', null, t('pin')),
+                      )
+                    : null,
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-icon-btn',
+                      onClick: onShare,
+                      disabled: busy,
+                      title: t('share'),
+                      'aria-label': t('shareTitle'),
+                    },
+                    h(Icon, { name: 'send', size: 14 }),
+                    h('span', null, t('share')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-icon-btn',
+                      onClick: onEdit,
+                      disabled: busy,
+                      title: t('edit'),
+                      'aria-label': t('edit'),
+                    },
+                    h(Icon, { name: 'edit', size: 15 }),
+                    h('span', null, t('edit')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-icon-btn dsn-icon-btn-danger',
+                      onClick: onAskDelete,
+                      disabled: busy,
+                      title: t('delete'),
+                      'aria-label': t('delete'),
+                    },
+                    h(Icon, { name: 'trash', size: 15 }),
+                    h('span', null, t('delete')),
+                  ),
+                ),
+              ),
+        ),
+      )
+    }
+
+    function DeckView({
+      notes,
+      palette,
+      paletteById,
+      activeIndex,
+      t,
+      busy,
+      confirmDeleteId,
+      onPrev,
+      onNext,
+      onGoTo,
+      onNew,
+      onEdit,
+      onPin,
+      onShare,
+      onAskDelete,
+      onCancelDelete,
+      onConfirmDelete,
+    }) {
+      if (notes.length === 0) {
+        return h(
+          React.Fragment,
+          null,
+          h(
+            'div',
+            { className: 'dsn-empty' },
+            h('span', { className: 'dsn-empty-icon' }, h(Icon, { name: 'note', size: 30 })),
+            h('h3', { className: 'dsn-empty-title' }, t('emptyTitle')),
+            h('p', { className: 'dsn-empty-hint' }, t('emptyHint')),
+            h(
+              'button',
+              { type: 'button', className: 'dsn-btn dsn-btn-primary', onClick: onNew },
+              h(Icon, { name: 'plus', size: 16 }),
+              t('emptyAction'),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'dsn-footnote' },
+            h(Icon, { name: 'sparkles', size: 13 }),
+            h('span', null, t('dshHint')),
+          ),
+        )
+      }
+
+      const active = notes[activeIndex] || notes[0]
+      const activeCategory = categoryOf(active, paletteById)
+      const nextNote = notes.length > 1 ? notes[(activeIndex + 1) % notes.length] : null
+      const nextNote2 = notes.length > 2 ? notes[(activeIndex + 2) % notes.length] : null
+      const handleKeyDown = event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          onPrev()
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          onNext()
+        }
+      }
+
+      return h(
+        'section',
+        {
+          className: 'dsn-deck',
+          tabIndex: 0,
+          'aria-label': t('deckLabel'),
+          onKeyDown: handleKeyDown,
+        },
+        h(
+          'div',
+          { className: 'dsn-legend', 'aria-label': t('categoriesTitle') },
+          palette.map(item =>
+            h(
+              'span',
+              {
+                key: item.id,
+                className: 'dsn-legend-item',
+                style: { '--dsn-accent': item.color },
+                'data-active': item.id === active.colorId ? 'true' : 'false',
+                title: item.name,
+              },
+              h('span', { className: 'dsn-dot', style: { background: item.color } }),
+              h('span', { className: 'dsn-legend-label' }, item.name),
+            ),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-stack' },
+          nextNote2
+            ? h('div', {
+                className: 'dsn-layer dsn-layer-2',
+                'aria-hidden': 'true',
+                style: { '--dsn-accent': colorOf(nextNote2, paletteById) },
+              })
+            : null,
+          nextNote
+            ? h('div', {
+                className: 'dsn-layer dsn-layer-1',
+                'aria-hidden': 'true',
+                style: { '--dsn-accent': colorOf(nextNote, paletteById) },
+              })
+            : null,
+          h(NoteCard, {
+            key: active.id,
+            note: active,
+            category: activeCategory,
+            total: notes.length,
+            t,
+            busy,
+            confirming: confirmDeleteId === active.id,
+            onEdit,
+            onPin,
+            onShare,
+            onAskDelete,
+            onCancelDelete,
+            onConfirmDelete,
+          }),
+        ),
+        h(
+          'div',
+          { className: 'dsn-pager' },
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsn-nav',
+              onClick: onPrev,
+              disabled: notes.length <= 1,
+              title: t('prev'),
+              'aria-label': t('prev'),
+            },
+            h(Icon, { name: 'left', size: 18 }),
+          ),
+          h(
+            'div',
+            { className: 'dsn-pager-mid' },
+            h('span', { className: 'dsn-counter', 'aria-live': 'polite' }, `${activeIndex + 1} / ${notes.length}`),
+            notes.length > 1 && notes.length <= 12
+              ? h(
+                  'div',
+                  { className: 'dsn-dots' },
+                  notes.map((note, index) =>
+                    h('button', {
+                      key: note.id,
+                      type: 'button',
+                      className: 'dsn-page-dot',
+                      style: { '--dsn-accent': colorOf(note, paletteById) },
+                      'data-active': index === activeIndex ? 'true' : 'false',
+                      onClick: () => onGoTo(index),
+                      title: `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                      'aria-label': `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                      'aria-current': index === activeIndex ? 'true' : undefined,
+                    }),
+                  ),
+                )
+              : null,
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsn-nav',
+              onClick: onNext,
+              disabled: notes.length <= 1,
+              title: t('next'),
+              'aria-label': t('next'),
+            },
+            h(Icon, { name: 'right', size: 18 }),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-footnote' },
+          h(Icon, { name: 'sparkles', size: 13 }),
+          h('span', null, t('dshHint')),
+        ),
+      )
+    }
+
+    function EditorView({ editor, palette, paletteById, t, busy, onChange, onSubmit, onCancel }) {
+      const chosen = paletteById.get(editor.colorId) || palette[0]
+      const accent = chosen ? chosen.color : '#f59e0b'
+      const contentLength = (editor.content || '').length
+      const canSubmit = !busy && contentLength > 0 && editor.colorId !== ''
+      return h(
+        'form',
+        {
+          className: 'dsn-editor',
+          style: { '--dsn-accent': accent },
+          onSubmit: event => {
+            event.preventDefault()
+            if (canSubmit) onSubmit()
+          },
+        },
+        h(
+          'div',
+          { className: 'dsn-editor-head' },
+          h(
+            'h3',
+            { className: 'dsn-editor-title' },
+            h('span', { className: 'dsn-dot', style: { background: accent } }),
+            editor.id ? t('editNote') : t('newNoteTitle'),
+          ),
+        ),
+        h(
+          'label',
+          { className: 'dsn-field', htmlFor: 'dsn-note-title' },
+          h('span', { className: 'dsn-label' }, t('titleLabel')),
+          h('input', {
+            id: 'dsn-note-title',
+            className: 'dsn-input',
+            type: 'text',
+            value: editor.title || '',
+            placeholder: t('titlePlaceholder'),
+            maxLength: MAX_TITLE,
+            readOnly: busy,
+            onChange: event => onChange({ title: event.target.value }),
+          }),
+        ),
+        h(
+          'label',
+          { className: 'dsn-field', htmlFor: 'dsn-note-content' },
+          h('span', { className: 'dsn-label' }, t('contentLabel')),
+          h(
+            'div',
+            { className: 'dsn-textarea-wrap' },
+            h('textarea', {
+              id: 'dsn-note-content',
+              className: 'dsn-textarea',
+              value: editor.content || '',
+              placeholder: t('contentPlaceholder'),
+              maxLength: MAX_CONTENT,
+              rows: 8,
+              autoFocus: true,
+              readOnly: busy,
+              onChange: event => onChange({ content: event.target.value }),
+            }),
+            h('span', { className: 'dsn-counter' }, `${contentLength} / ${MAX_CONTENT}`),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-color-field', role: 'group', 'aria-label': t('colorMeaning') },
+          h('span', { className: 'dsn-label' }, t('colorMeaning')),
+          h(
+            'div',
+            { className: 'dsn-color-choices' },
+            palette.map(item => {
+              const selected = item.id === editor.colorId
+              return h(
+                'button',
+                {
+                  key: item.id,
+                  type: 'button',
+                  className: 'dsn-color-choice',
+                  style: { '--dsn-accent': item.color },
+                  'aria-pressed': selected,
+                  disabled: busy,
+                  title: item.name,
+                  onClick: () => onChange({ colorId: item.id }),
+                },
+                h('span', { className: 'dsn-dot', style: { background: item.color } }),
+                h('span', { className: 'dsn-choice-label' }, item.name),
+                selected ? h('span', { className: 'dsn-choice-check' }, h(Icon, { name: 'check', size: 13 })) : null,
+              )
+            }),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-editor-actions' },
+          h(
+            'button',
+            { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: onCancel, disabled: busy },
+            t('cancel'),
+          ),
+          h(
+            'button',
+            { type: 'submit', className: 'dsn-btn dsn-btn-primary', disabled: !canSubmit },
+            h(Icon, { name: editor.id ? 'check' : 'pin', size: 15 }),
+            busy ? t('saving') : editor.id ? t('saveChanges') : t('stickIt'),
+          ),
+        ),
+      )
+    }
+
+    function CategoryRow({ category, count, canDelete, t, onSave, onDelete }) {
+      const [name, setName] = useState(category.name)
+      const [confirming, setConfirming] = useState(false)
+
+      useEffect(() => {
+        setName(category.name)
+      }, [category.name])
+
+      const commitName = async () => {
+        const nextName = name.replace(/\s+/g, ' ').trim()
+        if (nextName === category.name) {
+          if (name !== category.name) setName(category.name)
+          return
+        }
+        if (nextName === '') {
+          setName(category.name)
+          return
+        }
+        const ok = await onSave(category.id, { name: nextName })
+        if (!ok) setName(category.name)
+      }
+
+      const handleNameKeyDown = event => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          event.currentTarget.blur()
+        } else if (event.key === 'Escape') {
+          event.preventDefault()
+          setName(category.name)
+          event.currentTarget.blur()
+        }
+      }
+
+      const deleteBlockedTitle = count > 0 ? t('categoryInUse') : t('categoryMin')
+
+      return h(
+        'div',
+        { className: 'dsn-cat-row', style: { '--dsn-accent': category.color } },
+        h('input', {
+          type: 'color',
+          className: 'dsn-color-picker',
+          value: category.color,
+          onChange: event => onSave(category.id, { color: event.target.value }),
+          'aria-label': `${t('pickColor')}: ${category.name}`,
+          title: t('pickColor'),
+        }),
+        h(
+          'div',
+          { className: 'dsn-cat-fields' },
+          h('input', {
+            type: 'text',
+            className: 'dsn-cat-name-input',
+            value: name,
+            maxLength: MAX_CATEGORY_NAME,
+            'aria-label': `${t('categoryName')}: ${category.name}`,
+            title: t('categoryName'),
+            onChange: event => setName(event.target.value),
+            onBlur: commitName,
+            onKeyDown: handleNameKeyDown,
+          }),
+          h(
+            'div',
+            { className: 'dsn-cat-meta' },
+            h('span', null, `${count} ${t('noteCount')}`),
+            h('span', { className: 'dsn-cat-dot-sep', 'aria-hidden': 'true' }, '·'),
+            h('span', { className: 'dsn-cat-code' }, category.id),
+            h('span', { className: 'dsn-cat-dot-sep', 'aria-hidden': 'true' }, '·'),
+            h('span', { className: 'dsn-cat-code' }, category.color.toUpperCase()),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-cat-actions' },
+          confirming
+            ? h(
+                React.Fragment,
+                null,
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-btn dsn-btn-danger dsn-btn-sm',
+                    onClick: async () => {
+                      const ok = await onDelete(category.id)
+                      if (ok) setConfirming(false)
+                    },
+                  },
+                  t('deleteCategoryConfirm'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                    onClick: () => setConfirming(false),
+                  },
+                  t('deleteCategoryCancel'),
+                ),
+              )
+            : h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsn-icon-btn dsn-icon-btn-danger',
+                  onClick: () => setConfirming(true),
+                  disabled: !canDelete,
+                  title: canDelete ? t('deleteCategory') : deleteBlockedTitle,
+                  'aria-label': t('deleteCategory'),
+                },
+                h(Icon, { name: 'trash', size: 15 }),
+                h('span', null, t('deleteCategory')),
+              ),
+        ),
+      )
+    }
+
+    function CategoriesView({ palette, notes, t, onSave, onDelete, onAdd }) {
+      const [newName, setNewName] = useState('')
+      const [newColor, setNewColor] = useState(() => suggestedColor(palette))
+      const counts = new Map()
+      for (const note of notes) counts.set(note.colorId, (counts.get(note.colorId) || 0) + 1)
+      const canAdd = palette.length < MAX_PALETTE
+
+      return h(
+        'section',
+        { className: 'dsn-categories', 'aria-label': t('categoriesTitle') },
+        h('p', { className: 'dsn-cat-hint' }, t('categoriesHint')),
+        h(
+          'div',
+          { className: 'dsn-cat-list' },
+          palette.map(item =>
+            h(CategoryRow, {
+              key: item.id,
+              category: item,
+              count: counts.get(item.id) || 0,
+              canDelete: (counts.get(item.id) || 0) === 0 && palette.length > 1,
+              t,
+              onSave,
+              onDelete,
+            }),
+          ),
+        ),
+        h(
+          'form',
+          {
+            className: 'dsn-cat-add',
+            onSubmit: async event => {
+              event.preventDefault()
+              const name = newName.replace(/\s+/g, ' ').trim()
+              if (name === '' || !canAdd) return
+              const ok = await onAdd({ name, color: newColor })
+              if (ok) {
+                setNewName('')
+                setNewColor(suggestedColor([...palette, { color: newColor }]))
+              }
+            },
+          },
+          h('div', { className: 'dsn-cat-add-label' }, t('addCategory')),
+          h('input', {
+            type: 'color',
+            className: 'dsn-color-picker',
+            value: newColor,
+            onChange: event => setNewColor(event.target.value),
+            disabled: !canAdd,
+            'aria-label': t('pickColor'),
+            title: t('pickColor'),
+          }),
+          h('input', {
+            type: 'text',
+            className: 'dsn-input',
+            value: newName,
+            maxLength: MAX_CATEGORY_NAME,
+            disabled: !canAdd,
+            placeholder: canAdd ? t('newCategoryPlaceholder') : t('categoryLimitReached'),
+            'aria-label': t('newCategoryPlaceholder'),
+            onChange: event => setNewName(event.target.value),
+          }),
+          h(
+            'button',
+            {
+              type: 'submit',
+              className: 'dsn-btn dsn-btn-primary',
+              disabled: !canAdd || newName.trim() === '',
+            },
+            h(Icon, { name: 'plus', size: 15 }),
+            t('addCategory'),
+          ),
+        ),
+        h(
+          'div',
+          { className: 'dsn-footnote' },
+          h(Icon, { name: 'sparkles', size: 13 }),
+          h('span', null, t('dshHint')),
+        ),
+      )
+    }
+
+    function StickyNotesPane({ t, ctx, sessionId }) {
+      const [state, setState] = useState(null)
+      const stateRef = useRef(null)
+      const [status, setStatus] = useState('loading')
+      const [loadError, setLoadError] = useState('')
+      const [syncIssue, setSyncIssue] = useState(false)
+      const [retryTick, setRetryTick] = useState(0)
+      const [activeId, setActiveId] = useState(null)
+      const [view, setView] = useState('deck')
+      const [editor, setEditor] = useState(null)
+      const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+      const [notice, setNotice] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [share, setShare] = useState(null)
+      const pendingRef = useRef(0)
+
+      const acceptSnapshot = useCallback(next => {
+        if (
+          next === null ||
+          typeof next !== 'object' ||
+          !Array.isArray(next.notes) ||
+          !Array.isArray(next.palette)
+        ) {
+          return
+        }
+        setSyncIssue(false)
+        setStatus('ready')
+        setLoadError('')
+        const previous = stateRef.current
+        if (
+          previous !== null &&
+          typeof next.revision === 'number' &&
+          next.revision <= previous.revision
+        ) {
+          return
+        }
+        stateRef.current = next
+        setState(next)
+        let added = null
+        if (previous !== null) {
+          const known = new Set(previous.notes.map(note => note.id))
+          added = next.notes.find(note => !known.has(note.id)) || null
+        }
+        setActiveId(current => {
+          if (added !== null) return added.id
+          if (current !== null && next.notes.some(note => note.id === current)) return current
+          return next.notes[0]?.id ?? null
+        })
+      }, [])
+
+      useEffect(() => {
+        let stopped = false
+        let inFlight = false
+        let controller = null
+        const load = async () => {
+          if (stopped || inFlight) return
+          inFlight = true
+          controller = new AbortController()
+          try {
+            const next = await api('snapshot', {}, controller.signal)
+            if (!stopped) acceptSnapshot(next)
+          } catch (error) {
+            if (stopped || error?.name === 'AbortError') return
+            if (stateRef.current === null) {
+              setStatus('error')
+              setLoadError(errorText(error, t))
+            } else {
+              setSyncIssue(true)
+            }
+          } finally {
+            inFlight = false
+          }
+        }
+        load()
+        const timer = setInterval(() => {
+          if (document.visibilityState !== 'hidden') load()
+        }, POLL_MS)
+        const onVisibility = () => {
+          if (document.visibilityState !== 'hidden') load()
+        }
+        const onFocus = () => load()
+        document.addEventListener('visibilitychange', onVisibility)
+        window.addEventListener('focus', onFocus)
+        return () => {
+          stopped = true
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', onVisibility)
+          window.removeEventListener('focus', onFocus)
+          try {
+            controller?.abort()
+          } catch {
+            // Ignore abort cleanup.
+          }
+        }
+      }, [acceptSnapshot, t, retryTick])
+
+      useEffect(() => {
+        if (state === null) return
+        if (activeId === null) {
+          if (state.notes.length > 0) setActiveId(state.notes[0].id)
+        } else if (!state.notes.some(note => note.id === activeId)) {
+          setActiveId(state.notes[0]?.id ?? null)
+        }
+      }, [state, activeId])
+
+      useEffect(() => {
+        setConfirmDeleteId(null)
+      }, [activeId, view])
+
+      useEffect(() => {
+        if (!notice) return undefined
+        const timer = setTimeout(() => setNotice(null), 6000)
+        return () => clearTimeout(timer)
+      }, [notice])
+
+      const mutate = useCallback(
+        async (action, payload) => {
+          pendingRef.current += 1
+          setBusy(true)
+          setNotice(null)
+          try {
+            const next = await api('mutate', { action, payload })
+            acceptSnapshot(next)
+            return next
+          } catch (error) {
+            setNotice(errorText(error, t))
+            return null
+          } finally {
+            pendingRef.current = Math.max(0, pendingRef.current - 1)
+            if (pendingRef.current === 0) setBusy(false)
+          }
+        },
+        [acceptSnapshot, t],
+      )
+
+      const notes = state?.notes ?? []
+      const palette = state?.palette ?? []
+      const paletteById = useMemo(
+        () => new Map(palette.map(item => [item.id, item])),
+        [palette],
+      )
+      const foundIndex = notes.findIndex(note => note.id === activeId)
+      const activeIndex = foundIndex >= 0 ? foundIndex : 0
+      const active = notes[activeIndex] || null
+      const activeCategory = active ? categoryOf(active, paletteById) : null
+
+      const step = delta => {
+        if (notes.length <= 1) return
+        setActiveId(notes[(activeIndex + delta + notes.length) % notes.length].id)
+      }
+      const goTo = index => {
+        if (notes[index]) setActiveId(notes[index].id)
+      }
+      const openNew = () => {
+        if (busy) return
+        if (notes.length >= MAX_NOTES) {
+          setNotice(t('errNoteLimit'))
+          return
+        }
+        setNotice(null)
+        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette) })
+        setConfirmDeleteId(null)
+        setView('editor')
+      }
+      const openEdit = () => {
+        if (!active || busy) return
+        setNotice(null)
+        setEditor({
+          id: active.id,
+          title: active.title || '',
+          content: active.content || '',
+          colorId: active.colorId,
+        })
+        setConfirmDeleteId(null)
+        setView('editor')
+      }
+      const cancelEditor = () => {
+        if (busy) return
+        setView('deck')
+        setEditor(null)
+        setNotice(null)
+      }
+      const saveEditor = async () => {
+        if (!editor || busy) return
+        const trimmed = (editor.content || '').trim()
+        if (trimmed === '') {
+          setNotice(t('errEmpty'))
+          return
+        }
+        const colorId = editor.colorId || defaultColorId(palette)
+        if (editor.id) {
+          const next = await mutate('update', {
+            id: editor.id,
+            title: editor.title || '',
+            content: editor.content || '',
+            colorId,
+          })
+          if (!next) return
+          setActiveId(editor.id)
+        } else {
+          const known = new Set((stateRef.current?.notes ?? []).map(note => note.id))
+          const next = await mutate('add', {
+            title: editor.title || '',
+            content: editor.content || '',
+            colorId,
+          })
+          if (!next) return
+          const created = next.notes.find(note => !known.has(note.id)) || next.notes[0]
+          if (created) setActiveId(created.id)
+        }
+        setView('deck')
+        setEditor(null)
+      }
+      const pinActive = async () => {
+        if (!active || busy) return
+        await mutate('update', { id: active.id, pin: true })
+      }
+      const askDelete = () => {
+        if (active && !busy) setConfirmDeleteId(active.id)
+      }
+      const cancelDelete = () => setConfirmDeleteId(null)
+      const confirmDelete = async () => {
+        const id = confirmDeleteId
+        if (!id || busy) return
+        const before = stateRef.current?.notes ?? []
+        const position = Math.max(0, before.findIndex(note => note.id === id))
+        const next = await mutate('delete', { id })
+        if (!next) return
+        const remaining = next.notes
+        setActiveId(remaining[Math.min(position, remaining.length - 1)]?.id ?? null)
+        setConfirmDeleteId(null)
+      }
+      const openCategories = () => {
+        if (busy) return
+        setNotice(null)
+        setView('categories')
+      }
+      const backToDeck = () => {
+        if (busy) return
+        setNotice(null)
+        setView('deck')
+      }
+      const openShare = () => {
+        if (!active || busy || !activeCategory) return
+        setNotice(null)
+        setShare({ note: active, category: activeCategory })
+      }
+      const finishShare = row => {
+        const title = targetTitle(row, t)
+        setShare(null)
+        setNotice(`${t('shareSentPrefix')}${title.length > 28 ? title.slice(0, 28) + '…' : title}${t('shareSentSuffix')}`)
+      }
+      const saveCategory = async (id, patch) => {
+        const next = await mutate('saveCategory', { id, ...patch })
+        return Boolean(next)
+      }
+      const addCategory = async input => {
+        const next = await mutate('saveCategory', input)
+        return Boolean(next)
+      }
+      const deleteCategory = async id => {
+        const next = await mutate('deleteCategory', { id })
+        return Boolean(next)
+      }
+      const retry = () => {
+        setStatus('loading')
+        setLoadError('')
+        setRetryTick(value => value + 1)
+      }
+
+      let actions = null
+      if (view === 'deck') {
+        actions = h(
+          React.Fragment,
+          null,
+          h(
+            'button',
+            { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: openCategories, disabled: busy },
+            h(Icon, { name: 'tag', size: 15 }),
+            t('categories'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsn-btn dsn-btn-primary',
+              onClick: openNew,
+              disabled: busy || notes.length >= MAX_NOTES,
+            },
+            h(Icon, { name: 'plus', size: 15 }),
+            t('newNote'),
+          ),
+        )
+      } else {
+        actions = h(
+          'button',
+          { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: backToDeck, disabled: busy },
+          h(Icon, { name: 'back', size: 15 }),
+          t('backToNotes'),
+        )
+      }
+
+      let body = null
+      if (view === 'editor' && editor !== null) {
+        body = h(EditorView, {
+          editor,
+          palette,
+          paletteById,
+          t,
+          busy,
+          onChange: patch => setEditor(previous => (previous ? { ...previous, ...patch } : previous)),
+          onSubmit: saveEditor,
+          onCancel: cancelEditor,
+        })
+      } else if (view === 'categories' && state !== null) {
+        body = h(CategoriesView, {
+          palette,
+          notes,
+          t,
+          onSave: saveCategory,
+          onDelete: deleteCategory,
+          onAdd: addCategory,
+        })
+      } else if (state === null) {
+        if (status === 'error') {
+          body = h(
+            'div',
+            { className: 'dsn-center', role: 'alert' },
+            h('p', { className: 'dsn-center-text' }, loadError || t('loadFailed')),
+            h(
+              'button',
+              { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: retry },
+              h(Icon, { name: 'retry', size: 15 }),
+              t('retry'),
+            ),
+          )
+        } else {
+          body = h(
+            'div',
+            { className: 'dsn-center', role: 'status' },
+            h('span', { className: 'dsn-spinner', 'aria-hidden': 'true' }),
+            h('p', { className: 'dsn-center-text' }, t('loading')),
+          )
+        }
+      } else {
+        body = h(DeckView, {
+          notes,
+          palette,
+          paletteById,
+          activeIndex,
+          t,
+          busy,
+          confirmDeleteId,
+          onPrev: () => step(-1),
+          onNext: () => step(1),
+          onGoTo: goTo,
+          onNew: openNew,
+          onEdit: openEdit,
+          onShare: openShare,
+          onPin: pinActive,
+          onAskDelete: askDelete,
+          onCancelDelete: cancelDelete,
+          onConfirmDelete: confirmDelete,
+        })
+      }
+
+      return h(
+        'div',
+        { className: 'dsn-root' },
+        h(
+          'div',
+          { className: 'dsn-sheet' },
+          h(
+            'header',
+            { className: 'dsn-top' },
+            h(
+              'div',
+              { className: 'dsn-heading' },
+              h(
+                'div',
+                { className: 'dsn-title-row' },
+                h('span', { className: 'dsn-logo' }, h(Icon, { name: 'note', size: 19 })),
+                h('h2', { className: 'dsn-title' }, t('title')),
+                state !== null && notes.length > 0
+                  ? h('span', { className: 'dsn-count', title: `${notes.length} ${t('noteCount')}` }, notes.length)
+                  : null,
+              ),
+              h('p', { className: 'dsn-subtitle' }, t('subtitle')),
+            ),
+            actions ? h('div', { className: 'dsn-actions' }, actions) : null,
+          ),
+          notice
+            ? h(
+                'div',
+                { className: 'dsn-notice', role: 'alert' },
+                h('span', { className: 'dsn-notice-icon', 'aria-hidden': 'true' }, '!'),
+                h('span', { className: 'dsn-notice-text' }, notice),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-notice-close',
+                    onClick: () => setNotice(null),
+                    'aria-label': t('cancel'),
+                    title: t('cancel'),
+                  },
+                  h(Icon, { name: 'close', size: 14 }),
+                ),
+              )
+            : null,
+          syncIssue
+            ? h(
+                'div',
+                { className: 'dsn-sync', role: 'status' },
+                h('span', { className: 'dsn-spin' }, h(Icon, { name: 'retry', size: 14 })),
+                h('span', null, t('syncIssue')),
+              )
+            : null,
+          body,
+        ),
+        share
+          ? h(ShareDialog, {
+              note: share.note,
+              category: share.category,
+              indexFile: state?.indexFile,
+              ctx,
+              t,
+              currentSessionId: sessionId,
+              onClose: () => setShare(null),
+              onSent: finishShare,
+            })
+          : null,
+      )
+    }
+
+    function targetTitle(row, t) {
+      const title = row && typeof row.title === 'string' ? row.title.trim() : ''
+      const display = row && typeof row.displayTitle === 'string' ? row.displayTitle.trim() : ''
+      return title || display || t('shareUntitled')
+    }
+
+    // Only chats in the current workspace are navigable from this view.
+    // Retaining a session from another workspace or from the archive succeeds,
+    // but openSession cannot render it here, so the workspace UI falls back to
+    // its new-conversation page. Keep those sessions out of the target list.
+    function navigableTargetIds(workspaceSnapshot, currentSessionId) {
+      const allowed = new Set()
+      if (
+        !workspaceSnapshot ||
+        workspaceSnapshot.phase !== 'ready' ||
+        !Array.isArray(workspaceSnapshot.items)
+      ) {
+        return allowed
+      }
+      const archived = new Set(
+        Array.isArray(workspaceSnapshot.archivedSessionIds) ? workspaceSnapshot.archivedSessionIds : [],
+      )
+      const currentWorkspace = workspaceSnapshot.items.find(
+        item => item && Array.isArray(item.sessionIds) && item.sessionIds.includes(currentSessionId),
+      )
+      if (!currentWorkspace) return allowed
+      for (const id of currentWorkspace.sessionIds) {
+        if (id !== currentSessionId && !archived.has(id)) allowed.add(id)
+      }
+      return allowed
+    }
+
+    function ShareDialog({ note, category, indexFile, ctx, t, currentSessionId, onClose, onSent }) {
+      const [query, setQuery] = useState('')
+      const [snapshot, setSnapshot] = useState(() => ctx.sessions.list.getSnapshot())
+      const [workspaceSnapshot, setWorkspaceSnapshot] = useState(() => {
+        try {
+          return ctx.workspaces && ctx.workspaces.list ? ctx.workspaces.list.getSnapshot() : null
+        } catch {
+          return null
+        }
+      })
+      const [sendingId, setSendingId] = useState(null)
+      const [error, setError] = useState('')
+      const inputRef = useRef(null)
+      const modalRef = useRef(null)
+      const previousFocusRef = useRef(null)
+      const aliveRef = useRef(true)
+      const sendingRef = useRef(false)
+      const prompt = useMemo(() => promptForNote(note, category, t, indexFile), [note, category, t, indexFile])
+
+      useEffect(() => {
+        aliveRef.current = true
+        previousFocusRef.current = document.activeElement
+        const previousOverflow = document.body.style.overflow
+        document.body.style.overflow = 'hidden'
+        const focusTimer = setTimeout(() => {
+          if (inputRef.current) inputRef.current.focus()
+        }, 40)
+        return () => {
+          aliveRef.current = false
+          clearTimeout(focusTimer)
+          document.body.style.overflow = previousOverflow
+          const previous = previousFocusRef.current
+          if (previous && typeof previous.focus === 'function' && document.contains(previous)) {
+            try { previous.focus() } catch { /* ignore */ }
+          }
+        }
+      }, [])
+
+      useEffect(() => {
+        let stopped = false
+        let unsubscribe = null
+        const list = ctx.sessions && ctx.sessions.list
+        if (!list) return undefined
+        const sync = () => {
+          if (!stopped) setSnapshot(list.getSnapshot())
+        }
+        try {
+          sync()
+          unsubscribe = list.subscribe(sync)
+        } catch { /* keep the last usable snapshot */ }
+        try {
+          const pending = ctx.sessions.refresh && ctx.sessions.refresh()
+          if (pending && typeof pending.catch === 'function') pending.catch(() => {})
+        } catch { /* opening a dialog must not fail because of a refresh */ }
+        return () => {
+          stopped = true
+          if (typeof unsubscribe === 'function') {
+            try { unsubscribe() } catch { /* ignore */ }
+          }
+        }
+      }, [ctx])
+
+      useEffect(() => {
+        let stopped = false
+        let unsubscribe = null
+        const list = ctx.workspaces && ctx.workspaces.list
+        if (!list) return undefined
+        const sync = () => {
+          if (!stopped) setWorkspaceSnapshot(list.getSnapshot())
+        }
+        try {
+          sync()
+          unsubscribe = list.subscribe(sync)
+        } catch { /* keep the last usable snapshot */ }
+        return () => {
+          stopped = true
+          if (typeof unsubscribe === 'function') {
+            try { unsubscribe() } catch { /* ignore */ }
+          }
+        }
+      }, [ctx])
+
+      const allowedIds = useMemo(
+        () => navigableTargetIds(workspaceSnapshot, currentSessionId),
+        [workspaceSnapshot, currentSessionId],
+      )
+
+      const rows = useMemo(() => {
+        const source = snapshot || {}
+        const ids = Array.isArray(source.ids) ? source.ids : []
+        const byId = source.byId || {}
+        return ids
+          .map(id => byId[id])
+          .filter(row => row && allowedIds.has(row.id) && !row.blank && row.origin !== 'subagent' && row.origin !== 'side')
+          .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))
+          .map(row => {
+            const title = targetTitle(row, t)
+            const when = Number(row.updatedAt) > 0
+              ? relativeTime(new Date(Number(row.updatedAt)).toISOString(), t)
+              : ''
+            return {
+              row,
+              title,
+              meta: [row.blank ? t('shareBlank') : '', when].filter(Boolean).join(' · '),
+              search: `${title} ${row.displayTitle || ''} ${row.id}`.toLowerCase(),
+            }
+          })
+      }, [snapshot, allowedIds, t])
+
+      const visible = useMemo(() => {
+        const term = query.trim().toLowerCase()
+        if (term === '') return rows
+        return rows.filter(row => row.search.includes(term))
+      }, [rows, query])
+
+      useEffect(() => {
+        const onKeyDown = event => {
+          if (event.key === 'Escape' && !sendingRef.current) {
+            event.preventDefault()
+            onClose()
+            return
+          }
+          if (event.key !== 'Tab' || !modalRef.current) return
+          const focusable = Array.from(modalRef.current.querySelectorAll(
+            'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+          ))
+          if (focusable.length === 0) return
+          const first = focusable[0]
+          const last = focusable[focusable.length - 1]
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault()
+            last.focus()
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault()
+            first.focus()
+          }
+        }
+        window.addEventListener('keydown', onKeyDown)
+        return () => window.removeEventListener('keydown', onKeyDown)
+      }, [onClose])
+
+      const sendTo = async row => {
+        if (!row || sendingRef.current) return
+        let allowedNow = new Set()
+        try {
+          const liveWorkspaces = ctx.workspaces && ctx.workspaces.list
+            ? ctx.workspaces.list.getSnapshot()
+            : null
+          allowedNow = navigableTargetIds(liveWorkspaces, currentSessionId)
+        } catch { /* treat a changing workspace as unavailable */ }
+        if (!allowedNow.has(row.id)) {
+          setError(t('shareTargetChanged'))
+          return
+        }
+        sendingRef.current = true
+        setSendingId(row.id)
+        setError('')
+        let reference = null
+        let succeeded = false
+        try {
+          reference = ctx.sessions.retain(row.id, {
+            source: 'dsh-sticky-notes',
+            connection: false,
+            facets: { conversation: true },
+          })
+          const binding = await reference.ready
+          const liveWorkspaces = ctx.workspaces && ctx.workspaces.list
+            ? ctx.workspaces.list.getSnapshot()
+            : null
+          if (!navigableTargetIds(liveWorkspaces, currentSessionId).has(row.id)) {
+            const changed = new Error('The target chat moved out of this workspace')
+            changed.code = 'TARGET_CHANGED'
+            throw changed
+          }
+          const actx = ctx.sessions.scope(row.id)
+          const conversation = actx && typeof actx.get === 'function' ? actx.get('conversation') : undefined
+          if (!conversation || !conversation.input || typeof conversation.input.requestDraftInitialization !== 'function') {
+            throw new Error('Conversation input is unavailable')
+          }
+          const result = conversation.input.requestDraftInitialization(binding, {
+            prompt,
+            whenDraftExists: 'append',
+          })
+          if (result !== 'applied') {
+            const blockedError = new Error('The target conversation did not accept the draft')
+            blockedError.code = 'DRAFT_' + String(result)
+            throw blockedError
+          }
+          try {
+            const opening = ctx.uiWorkspace.openSession(row.id)
+            if (opening && typeof opening.then === 'function') await opening
+          } catch (navigationError) {
+            const navError = new Error('Opening the target conversation failed')
+            navError.code = 'NAV_FAILED'
+            navError.cause = navigationError
+            throw navError
+          }
+          succeeded = true
+          if (aliveRef.current && typeof onSent === 'function') onSent(row, row.id)
+        } catch (failure) {
+          if (aliveRef.current) {
+            const refused = failure && (failure.code === 'DRAFT_blocked' || failure.code === 'DRAFT_preserved')
+            const changed = failure && failure.code === 'TARGET_CHANGED'
+            const navigationFailed = failure && failure.code === 'NAV_FAILED'
+            setError(
+              navigationFailed
+                ? t('shareNavFailed')
+                : changed
+                  ? t('shareTargetChanged')
+                  : refused
+                    ? t('shareBlocked')
+                    : t('shareFailed'),
+            )
+          }
+        } finally {
+          if (reference) {
+            try { reference.release() } catch { /* ignore */ }
+          }
+          if (!succeeded) {
+            sendingRef.current = false
+            if (aliveRef.current) setSendingId(null)
+          }
+        }
+      }
+
+      const modal = h(
+        'div',
+        {
+          className: 'dsn-share-overlay',
+          onMouseDown: event => {
+            if (event.target === event.currentTarget && !sendingRef.current) onClose()
+          },
+        },
+        h(
+          'div',
+          {
+            ref: modalRef,
+            className: 'dsn-share-modal',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-labelledby': 'dsn-share-title',
+            'aria-describedby': 'dsn-share-hint',
+          },
+          h(
+            'div',
+            { className: 'dsn-share-head' },
+            h('span', { className: 'dsn-share-head-icon' }, h(Icon, { name: 'send', size: 18 })),
+            h(
+              'div',
+              { className: 'dsn-share-heading' },
+              h('h3', { id: 'dsn-share-title', className: 'dsn-share-title' }, t('shareTitle')),
+              h('p', { id: 'dsn-share-hint', className: 'dsn-share-hint' }, t('shareHint')),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsn-share-close',
+                onClick: onClose,
+                disabled: sendingId !== null,
+                title: t('cancel'),
+                'aria-label': t('cancel'),
+              },
+              h(Icon, { name: 'close', size: 17 }),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'dsn-share-preview', style: { '--dsn-accent': category.color } },
+            h(
+              'span',
+              { className: 'dsn-tag', title: category.name || category.id },
+              h('span', { className: 'dsn-dot', style: { background: category.color } }),
+              h(
+                'span',
+                { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
+                category.name || category.id,
+              ),
+            ),
+            note.title ? h('div', { className: 'dsn-share-note-title' }, note.title) : null,
+            h('p', { className: 'dsn-share-note-content' }, note.content),
+          ),
+          h(
+            'label',
+            { className: 'dsn-share-search' },
+            h(Icon, { name: 'search', size: 15 }),
+            h('input', {
+              ref: inputRef,
+              className: 'dsn-share-search-input',
+              type: 'search',
+              value: query,
+              onChange: event => setQuery(event.target.value),
+              placeholder: t('shareSearch'),
+              'aria-label': t('shareSearch'),
+              autoComplete: 'off',
+              spellCheck: false,
+            }),
+          ),
+          error ? h('div', { className: 'dsn-share-error', role: 'alert' }, error) : null,
+          h(
+            'div',
+            { className: 'dsn-share-list', role: 'list', 'aria-label': t('shareTitle') },
+            visible.length === 0
+              ? h(
+                'div',
+                { className: 'dsn-share-empty', role: 'status' },
+                ((snapshot && snapshot.phase === 'pending') ||
+                  (workspaceSnapshot && workspaceSnapshot.phase === 'pending')) && rows.length === 0
+                  ? h('span', { className: 'dsn-spinner', 'aria-hidden': 'true' })
+                  : t('shareEmpty'),
+                )
+              : visible.map(row => {
+                  const isSending = sendingId === row.row.id
+                  return h(
+                    'button',
+                    {
+                      key: row.row.id,
+                      type: 'button',
+                      role: 'listitem',
+                      className: 'dsn-share-target',
+                      onClick: () => sendTo(row.row),
+                      disabled: sendingId !== null,
+                      title: `${t('share')}: ${row.title}`,
+                    },
+                    h(
+                      'span',
+                      { className: 'dsn-share-target-icon', 'aria-hidden': 'true' },
+                      isSending
+                        ? h('span', { className: 'dsn-spinner' })
+                        : h(Icon, { name: 'chat', size: 15 }),
+                    ),
+                    h(
+                      'span',
+                      { className: 'dsn-share-target-main' },
+                      h('span', { className: 'dsn-share-target-title' }, row.title),
+                      h(
+                        'span',
+                        { className: 'dsn-share-target-meta' },
+                        isSending ? t('shareSending') : row.meta || row.row.id,
+                      ),
+                    ),
+                    h('span', { className: 'dsn-share-target-go', 'aria-hidden': 'true' }, t('share')),
+                  )
+                }),
+          ),
+          h(
+            'div',
+            { className: 'dsn-share-foot' },
+            h(Icon, { name: 'shield', size: 13 }),
+            h('span', null, t('shareFootHint')),
+          ),
+        ),
+      )
+      if (typeof document === 'undefined' || !document.body) return modal
+      return ReactDOM.createPortal(modal, document.body)
+    }
+
+    function InlineNoteCard({
+      note,
+      category,
+      t,
+      busy,
+      confirming,
+      onShare,
+      onEdit,
+      onAskDelete,
+      onCancelDelete,
+      onConfirmDelete,
+    }) {
+      return h(
+        'article',
+        {
+          className: 'dsi-card',
+          style: { '--dsi-accent': category.color },
+          'aria-label': `${category.name || category.id}: ${note.title || note.content.slice(0, 48)}`,
+        },
+        h(
+          'div',
+          { className: 'dsi-card-top' },
+          h(
+            'span',
+            { className: 'dsi-tag', title: category.name || category.id },
+            h('span', { className: 'dsi-dot' }),
+            h('span', { className: 'dsi-tag-label' }, category.name || category.id),
+          ),
+          h(
+            'div',
+            { className: 'dsi-meta' },
+            h(
+              'span',
+              { className: 'dsi-author', 'data-by': note.updatedBy },
+              h(Icon, { name: note.updatedBy === 'dsh' ? 'sparkles' : 'user', size: 11 }),
+              note.updatedBy === 'dsh' ? t('byDsh') : t('byUser'),
+            ),
+            h('span', { title: fullTime(note.updatedAt, t) }, relativeTime(note.updatedAt, t)),
+          ),
+        ),
+        note.title ? h('h4', { className: 'dsi-note-title' }, note.title) : null,
+        h(
+          'div',
+          { className: 'dsi-content', tabIndex: 0, 'aria-label': t('contentLabel') },
+          note.content,
+        ),
+        h(
+          'div',
+          { className: 'dsi-foot' },
+          confirming
+            ? h(
+                'div',
+                { className: 'dsi-confirm', role: 'alert' },
+                h('span', { className: 'dsi-confirm-text' }, t('deleteConfirm')),
+                h(
+                  'div',
+                  { className: 'dsi-confirm-btns' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn',
+                      onClick: onCancelDelete,
+                      disabled: busy,
+                    },
+                    t('cancel'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn dsi-btn-danger',
+                      onClick: onConfirmDelete,
+                      disabled: busy,
+                    },
+                    h(Icon, { name: 'trash', size: 12 }),
+                    t('confirmDelete'),
+                  ),
+                ),
+              )
+            : h(
+                React.Fragment,
+                null,
+                h(
+                  'span',
+                  { className: 'dsi-foot-hint' },
+                  h(Icon, { name: 'shield', size: 12 }),
+                  t('localOnly'),
+                ),
+                h(
+                  'div',
+                  { className: 'dsi-card-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn',
+                      onClick: onShare,
+                      disabled: busy,
+                      title: t('shareTitle'),
+                      'aria-label': t('shareTitle'),
+                    },
+                    h(Icon, { name: 'send', size: 13 }),
+                    h('span', null, t('share')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn',
+                      onClick: onEdit,
+                      disabled: busy,
+                      title: t('edit'),
+                      'aria-label': t('edit'),
+                    },
+                    h(Icon, { name: 'edit', size: 13 }),
+                    h('span', null, t('edit')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn dsi-btn-delete',
+                      onClick: onAskDelete,
+                      disabled: busy,
+                      title: t('delete'),
+                      'aria-label': t('delete'),
+                    },
+                    h(Icon, { name: 'trash', size: 13 }),
+                    h('span', null, t('delete')),
+                  ),
+                ),
+              ),
+        ),
+      )
+    }
+
+    function StickyInlineSection({ ctx, t, sessionId, dismissOverlay }) {
+      const [state, setState] = useState(null)
+      const stateRef = useRef(null)
+      const [status, setStatus] = useState('loading')
+      const [loadError, setLoadError] = useState('')
+      const [syncIssue, setSyncIssue] = useState(false)
+      const [retryTick, setRetryTick] = useState(0)
+      const [activeId, setActiveId] = useState(null)
+      const [editor, setEditor] = useState(null)
+      const [notice, setNotice] = useState(null)
+      const [busy, setBusy] = useState(false)
+      const [share, setShare] = useState(null)
+      const [confirmDeleteId, setConfirmDeleteId] = useState(null)
+      const aliveRef = useRef(true)
+      const pendingRef = useRef(0)
+
+      useEffect(() => {
+        aliveRef.current = true
+        return () => { aliveRef.current = false }
+      }, [])
+
+      const acceptSnapshot = useCallback(next => {
+        if (
+          next === null ||
+          typeof next !== 'object' ||
+          !Array.isArray(next.notes) ||
+          !Array.isArray(next.palette)
+        ) {
+          return
+        }
+        setSyncIssue(false)
+        setStatus('ready')
+        setLoadError('')
+        const previous = stateRef.current
+        if (
+          previous !== null &&
+          typeof next.revision === 'number' &&
+          next.revision <= previous.revision
+        ) {
+          return
+        }
+        stateRef.current = next
+        setState(next)
+        setActiveId(current => {
+          if (current !== null && next.notes.some(note => note.id === current)) return current
+          return next.notes[0]?.id ?? null
+        })
+      }, [])
+
+      useEffect(() => {
+        let stopped = false
+        let inFlight = false
+        let controller = null
+        const load = async () => {
+          if (stopped || inFlight) return
+          inFlight = true
+          controller = new AbortController()
+          try {
+            const next = await api('snapshot', {}, controller.signal)
+            if (!stopped) acceptSnapshot(next)
+          } catch (error) {
+            if (stopped || error?.name === 'AbortError') return
+            if (stateRef.current === null) {
+              setStatus('error')
+              setLoadError(errorText(error, t))
+            } else {
+              setSyncIssue(true)
+            }
+          } finally {
+            inFlight = false
+          }
+        }
+        load()
+        const timer = setInterval(() => {
+          if (document.visibilityState !== 'hidden') load()
+        }, POLL_MS)
+        const onVisibility = () => {
+          if (document.visibilityState !== 'hidden') load()
+        }
+        const onFocus = () => load()
+        document.addEventListener('visibilitychange', onVisibility)
+        window.addEventListener('focus', onFocus)
+        return () => {
+          stopped = true
+          clearInterval(timer)
+          document.removeEventListener('visibilitychange', onVisibility)
+          window.removeEventListener('focus', onFocus)
+          try { controller?.abort() } catch { /* ignore */ }
+        }
+      }, [acceptSnapshot, t, retryTick])
+
+      useEffect(() => {
+        if (state === null) return
+        if (activeId === null || !state.notes.some(note => note.id === activeId)) {
+          setActiveId(state.notes[0]?.id ?? null)
+        }
+      }, [state, activeId])
+
+      useEffect(() => {
+        setConfirmDeleteId(null)
+      }, [activeId])
+
+      useEffect(() => {
+        if (!notice) return undefined
+        const timer = setTimeout(() => setNotice(null), 6000)
+        return () => clearTimeout(timer)
+      }, [notice])
+
+      const notes = state?.notes ?? []
+      const palette = state?.palette ?? []
+      const paletteById = useMemo(
+        () => new Map(palette.map(item => [item.id, item])),
+        [palette],
+      )
+      const foundIndex = notes.findIndex(note => note.id === activeId)
+      const activeIndex = foundIndex >= 0 ? foundIndex : 0
+      const active = notes[activeIndex] || null
+      const activeCategory = active ? categoryOf(active, paletteById) : null
+
+      const step = delta => {
+        if (notes.length <= 1 || editor) return
+        setActiveId(notes[(activeIndex + delta + notes.length) % notes.length].id)
+      }
+      const goTo = index => {
+        if (notes[index]) setActiveId(notes[index].id)
+      }
+
+      const openNew = () => {
+        if (busy) return
+        if (notes.length >= MAX_NOTES) {
+          setNotice(t('errNoteLimit'))
+          return
+        }
+        setNotice(null)
+        setConfirmDeleteId(null)
+        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette) })
+      }
+      const openEdit = () => {
+        if (!active || busy) return
+        setNotice(null)
+        setConfirmDeleteId(null)
+        setEditor({
+          id: active.id,
+          title: active.title || '',
+          content: active.content || '',
+          colorId: active.colorId,
+        })
+      }
+      const cancelEditor = () => {
+        if (busy) return
+        setEditor(null)
+        setNotice(null)
+        setConfirmDeleteId(null)
+      }
+
+      const saveEditor = async () => {
+        if (!editor || busy) return
+        const trimmed = (editor.content || '').trim()
+        if (trimmed === '') {
+          setNotice(t('errEmpty'))
+          return
+        }
+        const colorId = editor.colorId || defaultColorId(palette)
+        const oldIds = new Set((stateRef.current?.notes ?? []).map(note => note.id))
+        pendingRef.current += 1
+        setBusy(true)
+        setNotice(null)
+        try {
+          let next
+          if (editor.id) {
+            next = await api('mutate', {
+              action: 'update',
+              payload: {
+                id: editor.id,
+                title: editor.title || '',
+                content: editor.content || '',
+                colorId,
+              },
+            })
+          } else {
+            next = await api('mutate', {
+              action: 'add',
+              payload: {
+                title: editor.title || '',
+                content: editor.content || '',
+                colorId,
+              },
+            })
+          }
+          if (!aliveRef.current) return
+          acceptSnapshot(next)
+          if (editor.id) {
+            setActiveId(editor.id)
+          } else {
+            const created = (next.notes || []).find(note => !oldIds.has(note.id)) || (next.notes || [])[0]
+            if (created) setActiveId(created.id)
+          }
+          setEditor(null)
+        } catch (error) {
+          if (aliveRef.current) setNotice(errorText(error, t))
+        } finally {
+          pendingRef.current = Math.max(0, pendingRef.current - 1)
+          if (aliveRef.current && pendingRef.current === 0) setBusy(false)
+        }
+      }
+
+      const askDelete = () => {
+        if (active && !busy) setConfirmDeleteId(active.id)
+      }
+      const cancelDelete = () => {
+        if (!busy) setConfirmDeleteId(null)
+      }
+      const confirmDelete = async () => {
+        const id = confirmDeleteId
+        if (!id || busy) return
+        const before = stateRef.current?.notes ?? []
+        const position = Math.max(0, before.findIndex(note => note.id === id))
+        pendingRef.current += 1
+        setBusy(true)
+        setNotice(null)
+        try {
+          const next = await api('mutate', { action: 'delete', payload: { id } })
+          if (!aliveRef.current) return
+          acceptSnapshot(next)
+          const remaining = Array.isArray(next.notes) ? next.notes : []
+          setActiveId(remaining[Math.min(position, remaining.length - 1)]?.id ?? null)
+          setConfirmDeleteId(null)
+        } catch (error) {
+          if (aliveRef.current) setNotice(errorText(error, t))
+        } finally {
+          pendingRef.current = Math.max(0, pendingRef.current - 1)
+          if (aliveRef.current && pendingRef.current === 0) setBusy(false)
+        }
+      }
+
+      const openShare = () => {
+        if (!active || busy) return
+        setNotice(null)
+        setShare({ note: active, category: activeCategory })
+      }
+      const openSidebar = () => {
+        try {
+          if (ctx.sidebarRight && typeof ctx.sidebarRight.openTab === 'function') {
+            ctx.sidebarRight.openTab(KIND)
+          }
+        } catch { /* the inline cards remain usable when the sidebar is unavailable */ }
+        if (typeof dismissOverlay === 'function') {
+          try { dismissOverlay() } catch { /* ignore */ }
+        }
+      }
+      const retry = () => {
+        setStatus('loading')
+        setLoadError('')
+        setRetryTick(value => value + 1)
+      }
+      const onSent = (row, id) => {
+        const title = targetTitle(row, t)
+        setShare(null)
+        setNotice(`${t('shareSentPrefix')}${title.length > 28 ? title.slice(0, 28) + '…' : title}${t('shareSentSuffix')}`)
+        if (typeof dismissOverlay === 'function') {
+          try { dismissOverlay() } catch { /* ignore */ }
+        }
+      }
+      const onKeyDown = event => {
+        if (editor || busy || event.altKey || event.ctrlKey || event.metaKey) return
+        const target = event.target
+        const tag = target && target.tagName ? target.tagName.toLowerCase() : ''
+        if (tag === 'input' || tag === 'textarea' || (target && target.isContentEditable)) return
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          step(-1)
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          step(1)
+        }
+      }
+
+      let body = null
+      if (editor !== null) {
+        body = h(
+          'div',
+          { className: 'dsi-root' },
+          notice
+            ? h(
+                'div',
+                { className: 'dsi-notice', role: 'alert' },
+                h('span', { className: 'dsi-notice-text' }, notice),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsi-notice-close',
+                    onClick: () => setNotice(null),
+                    title: t('cancel'),
+                    'aria-label': t('cancel'),
+                  },
+                  h(Icon, { name: 'close', size: 13 }),
+                ),
+              )
+            : null,
+          h(
+            'div',
+            { className: 'dsi-editor-host dsn-root' },
+            h(EditorView, {
+              editor,
+              palette,
+              paletteById,
+              t,
+              busy,
+              onChange: patch => setEditor(previous => (previous ? { ...previous, ...patch } : previous)),
+              onSubmit: saveEditor,
+              onCancel: cancelEditor,
+            }),
+          ),
+        )
+      } else {
+        let content = null
+        if (state === null) {
+          if (status === 'error') {
+            content = h(
+              'div',
+              { className: 'dsi-status', role: 'alert' },
+              h('span', { className: 'dsi-notice-text' }, loadError || t('loadFailed')),
+              h(
+                'button',
+                { type: 'button', className: 'dsi-btn dsi-btn-accent', onClick: retry },
+                h(Icon, { name: 'retry', size: 13 }),
+                t('retry'),
+              ),
+            )
+          } else {
+            content = h(
+              'div',
+              { className: 'dsi-status', role: 'status' },
+              h('span', { className: 'dsn-spinner', 'aria-hidden': 'true' }),
+              h('span', null, t('inlineLoading')),
+            )
+          }
+        } else if (notes.length === 0 || active === null) {
+          content = h(
+            'div',
+            { className: 'dsi-empty' },
+            h('span', { className: 'dsi-empty-icon' }, h(Icon, { name: 'note', size: 18 })),
+            h(
+              'div',
+              { className: 'dsi-empty-text' },
+              h('p', { className: 'dsi-empty-title' }, t('inlineEmpty')),
+              h('p', { className: 'dsi-empty-hint' }, t('inlineEmptyHint')),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'dsi-btn dsi-btn-accent',
+                onClick: openNew,
+                disabled: busy,
+              },
+              h(Icon, { name: 'plus', size: 13 }),
+              t('newNote'),
+            ),
+          )
+        } else {
+          const pageDots = notes.length > 1 && notes.length <= 12
+            ? h(
+                'div',
+                { className: 'dsi-dots' },
+                notes.map((note, index) =>
+                  h('button', {
+                    key: note.id,
+                    type: 'button',
+                    className: 'dsi-page-dot',
+                    style: { '--dsi-accent': colorOf(note, paletteById) },
+                    'data-active': index === activeIndex ? 'true' : 'false',
+                    onClick: () => goTo(index),
+                    title: `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                    'aria-label': `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                    'aria-current': index === activeIndex ? 'true' : undefined,
+                  }),
+                ),
+              )
+            : null
+          content = h(
+            React.Fragment,
+            null,
+            h(InlineNoteCard, {
+              note: active,
+              category: activeCategory,
+              t,
+              busy,
+              confirming: confirmDeleteId === active.id,
+              onShare: openShare,
+              onEdit: openEdit,
+              onAskDelete: askDelete,
+              onCancelDelete: cancelDelete,
+              onConfirmDelete: confirmDelete,
+            }),
+            h(
+              'div',
+              { className: 'dsi-pager' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsi-nav',
+                  onClick: () => step(-1),
+                  disabled: notes.length <= 1,
+                  title: t('prev'),
+                  'aria-label': t('prev'),
+                },
+                h(Icon, { name: 'left', size: 15 }),
+              ),
+              h(
+                'div',
+                { className: 'dsi-mid' },
+                h('span', { className: 'dsi-counter', 'aria-live': 'polite' }, `${activeIndex + 1} / ${notes.length}`),
+                pageDots,
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsi-nav',
+                  onClick: () => step(1),
+                  disabled: notes.length <= 1,
+                  title: t('next'),
+                  'aria-label': t('next'),
+                },
+                h(Icon, { name: 'right', size: 15 }),
+              ),
+            ),
+          )
+        }
+
+        body = h(
+          'div',
+          { className: 'dsi-root' },
+          notice
+            ? h(
+                'div',
+                { className: 'dsi-notice', role: 'alert' },
+                h('span', { className: 'dsi-notice-text' }, notice),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsi-notice-close',
+                    onClick: () => setNotice(null),
+                    title: t('cancel'),
+                    'aria-label': t('cancel'),
+                  },
+                  h(Icon, { name: 'close', size: 13 }),
+                ),
+              )
+            : null,
+          syncIssue
+            ? h(
+                'div',
+                { className: 'dsi-status', role: 'status' },
+                h('span', { className: 'dsi-spin' }, h(Icon, { name: 'retry', size: 12 })),
+                h('span', null, t('syncIssue')),
+              )
+            : null,
+          h(
+            'div',
+            { className: 'dsi-top' },
+            h(
+              'span',
+              { className: 'dsi-top-title' },
+              h(Icon, { name: 'note', size: 14 }),
+              h(
+                'span',
+                { className: 'dsi-top-title-label' },
+                state === null ? t('title') : `${notes.length} ${t('noteCount')}`,
+              ),
+            ),
+            h(
+              'div',
+              { className: 'dsi-top-actions' },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsi-btn',
+                  onClick: openSidebar,
+                  title: t('openSidebar'),
+                },
+                h(Icon, { name: 'external', size: 12 }),
+                h('span', null, t('openSidebar')),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsi-btn dsi-btn-accent',
+                  onClick: openNew,
+                  disabled: busy || (state !== null && notes.length >= MAX_NOTES),
+                },
+                h(Icon, { name: 'plus', size: 13 }),
+                t('newNote'),
+              ),
+            ),
+          ),
+          content,
+        )
+      }
+
+      return h(
+        React.Fragment,
+        null,
+        h(
+          'section',
+          { className: 'dsi-wrap', onKeyDown, 'aria-label': t('title') },
+          body,
+        ),
+        share
+          ? h(ShareDialog, {
+              note: share.note,
+              category: share.category,
+              indexFile: state?.indexFile,
+              ctx,
+              t,
+              currentSessionId: sessionId,
+              onClose: () => setShare(null),
+              onSent,
+            })
+          : null,
+      )
+    }
+
+    return {
+      inject: ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'sessions', 'workspaces', 'uiWorkspace'],
+      apply(ctx) {
+        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-sticky-notes: locale')
+        const t = ctx.locale.bind(NS)
+
+        ctx.effect(() => {
+          const style = ensureStyle()
+          return () => style.remove()
+        }, 'dsh-sticky-notes: styles')
+
+        ctx.effect(
+          () =>
+            ctx.sidebarRightTabs.register({
+              id: ID,
+              kind: KIND,
+              priority: 'extension',
+              keepMounted: true,
+              title: () => t('title'),
+              guide: [
+                {
+                  title: () => t('guideTitle'),
+                  description: () => t('guideDescription'),
+                },
+              ],
+            }),
+          'dsh-sticky-notes: sidebar type',
+        )
+
+        ctx.slots.inject('sidebar.right.pane.tab', () =>
+          ctx.slots.register(
+            { name: 'sidebar.right.pane.tab', key: ID, locale: NS },
+            props => h(StickyNotesPane, { ...props, ctx }),
+          ),
+        )
+
+        ctx.slots.inject('conversation.session.panel.section', () =>
+          ctx.slots.register(
+            {
+              name: 'conversation.session.panel.section',
+              id: 'sticky-notes',
+              order: 20,
+              label: () => t('title'),
+              locale: NS,
+            },
+            props => h(StickyInlineSection, { ...props, ctx }),
+          ),
+        )
+      },
+    }
+  },
+})

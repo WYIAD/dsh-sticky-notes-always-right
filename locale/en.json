@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH session panel sticky notes",
+    "description": "Keep a colorful stack of sticky notes in the right sidebar and session panel, with paging, editing, deleting, cross-chat draft delivery and DSH read/write support.",
+    "detail": "docs/DETAIL.md"
+  }
+}
