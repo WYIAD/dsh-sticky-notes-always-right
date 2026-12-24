@@ -11,6 +11,7 @@
 - `npm pack --dry-run --json`：包含 24 个预期的发布文件，归档约 84 KB，解包约 309 KB。
 - 已通过 workspace 链接目录更新已安装插件（`@wyiad/dsh-sticky-notes-always-right@0.4.1`）；运行中 `sticky_notes` 的工具 schema 已确认带 `pin: false` 说明。发布者刷新后实测：切换语言查看长文案没有挤到/重叠，置顶与取消置顶按钮在界面中工作正常。上述为发布者人工抽查，不替代逐语言全量截图回归。
 - `engines.dsh` 按发布者要求收紧为精确版本 `0.3.0-rc.5`；其他 DSH 版本待实测后再声明兼容。
+- 已创建公开仓库 `https://github.com/WYIAD/dsh-sticky-notes-always-right` 并推送 `main`。GitHub Actions CI 首次运行（run `51601322739`）结论为 **success**：Node 22 与 Node 24 两个任务都通过语法检查和全部 27 项测试。运行器同时提示 `actions/checkout@v4` / `actions/setup-node@v4` 的 Node 20 已弃用警告（被强制以 Node 24 执行），不影响本次结果；后续可升级 action 主版本消除警告。
 
 ## 0.4.0（2026-12-24）多语言与分类本地化
 
