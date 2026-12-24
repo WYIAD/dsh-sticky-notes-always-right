@@ -11,6 +11,7 @@
 - `npm pack --dry-run --json`：包含 24 个预期的发布文件，归档约 104 KB，解包约 392 KB。
 - 已通过 workspace 链接更新 DSH 0.3.0-rc.5 中的插件到 `@wyiad/dsh-sticky-notes-always-right@0.5.0`（`plugin_manager` 返回 `applied`），运行中引导已切换为 0.5.0 文案。通过真实 `sticky_notes` 工具做了冒烟验证：新增带 `dueAt` 的临时便签（修订 17）→ `list` 用 `query: "smoke"` 与 `sort: "due_asc"` 命中并显示到期时间 → `delete` 移入回收站（修订 18）→ `list_trash` 看到删除时间与正文 → `restore`（修订 19）→ 再次 `delete`（修订 20）→ `purge` 彻底删除（修订 21）。验证后活动便签 2 张、回收站 0；两张截图示例便签「欢迎使用便签」「Welcome to Sticky notes」正文、颜色未变，删除/恢复/清理操作从未作用于它们。更新前已把数据备份到本地 `artifacts/sticky-notes-backup-before-0.5.0/`（不随仓库发布）。
 - 真实界面的搜索框、排序下拉、提醒日期输入/徽章、回收站列表与按钮尚未由本代理进行可视化回归；需发布者刷新后实点确认并截图。自动测试已覆盖存储层和客户端接线/样式守护，但不能替代实际 DSH 界面验收。
+- CI 维护：`.github/workflows/ci.yml` 的 `actions/checkout` 与 `actions/setup-node` 已升级到 `v7`，并加入手动触发 `workflow_dispatch`。0.5.0 推送后的 GitHub Actions 运行（run `51604009646`）结论为 **success**，Node 22 与 Node 24 任务都通过，不再出现 Node 20 action 弃用提示。
 
 ## 0.4.1（2026-12-24）置顶切换与按钮布局
 
