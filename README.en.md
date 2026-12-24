@@ -22,7 +22,7 @@ A colorful sticky-note board for DeepSeek Harness: you can write notes directly,
 
 **Trash**
 
-> The two sample notes in these screenshots intentionally have a reminder date of May 1, 2077, so they show future `Due` badges rather than overdue ones. `Oops!` and `My hand slipped!` use English punctuation.
+> The two sample notes in these screenshots intentionally have a reminder date of May 1, 2077, so they show future `Due` badges rather than overdue ones.
 
 ![Chinese trash view: deleted Oops! and 哎呀！ notes with Due badges, Restore and Delete permanently buttons](docs/assets/zh-trash.png)
 
