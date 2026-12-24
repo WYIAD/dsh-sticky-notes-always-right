@@ -1,7 +1,7 @@
 {
   "name": "@wyiad/dsh-sticky-notes-always-right",
-  "version": "0.3.9",
-  "description": "Always-right stacked sticky notes for DeepSeek Harness: a colorful right-sidebar and session-panel board with paging, inline editing and deleting, cross-chat drafts, and DSH read/write tools",
+  "version": "0.4.0",
+  "description": "Always-right stacked sticky notes for DeepSeek Harness: a colorful, multilingual right-sidebar and session-panel board with paging, inline editing and deleting, cross-chat drafts, and DSH read/write tools",
   "type": "module",
   "author": {
     "name": "WYIAD",
@@ -62,7 +62,7 @@
     }
   },
   "scripts": {
-    "test": "node --test test/store.test.js",
+    "test": "node --test test/store.test.js test/locales.test.js test/client.test.js",
     "check": "node --check index.js && node --check client.js && node --check lib/store.js"
   },
   "keywords": [
@@ -71,6 +71,8 @@
     "sticky-notes",
     "sidebar",
     "always-right",
+    "i18n",
+    "multilingual",
     "DSH会话面板便签",
     "会话面板便签",
     "便签",

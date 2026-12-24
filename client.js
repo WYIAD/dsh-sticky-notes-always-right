@@ -18,6 +18,16 @@ window.__ModuleLoader__.load({
       '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#8b5cf6',
       '#eab308', '#14b8a6', '#f43f5e', '#0ea5e9', '#a855f7',
     ]
+    const NOTE_COUNT_FORMS = {
+      'zh-CN': { other: '张便签' },
+      'en-US': { one: 'note', other: 'notes' },
+      'ja-JP': { other: '件のメモ' },
+      'es-ES': { one: 'nota', other: 'notas' },
+      'fr-FR': { one: 'note', other: 'notes' },
+      'de-DE': { one: 'Notiz', other: 'Notizen' },
+      'ru-RU': { one: 'заметка', few: 'заметки', many: 'заметок', other: 'заметки' },
+      'pt-BR': { one: 'nota', other: 'notas' },
+    }
 
     const zh = {
       title: '便签',
@@ -44,8 +54,7 @@ window.__ModuleLoader__.load({
       deckLabel: '便签栈',
       prev: '上一张',
       next: '下一张',
-      goToNote: '查看第',
-      goToNoteSuffix: '张便签',
+      goToNote: '查看第 {number} 张便签',
       emptyTitle: '这里还没有便签',
       emptyHint: '点「新建」亲手写一张，或者直接告诉 DSH：「把这件事记在右侧便签上」。',
       emptyAction: '写第一张便签',
@@ -119,6 +128,12 @@ window.__ModuleLoader__.load({
       errForbidden: '没有权限访问便签服务',
       errAuth: '便签服务尚未就绪，请稍后重试',
       errGeneric: '操作没有成功，请稍后再试',
+      defaultUrgent: '紧急 · P0',
+      defaultImportant: '重要 · 待处理',
+      defaultProgress: '进行中 · 信息',
+      defaultDone: '已完成 · 确认',
+      defaultIdea: '灵感 · 稍后',
+      defaultNote: '普通 · 备注',
     }
 
     const en = {
@@ -146,8 +161,7 @@ window.__ModuleLoader__.load({
       deckLabel: 'Sticky note stack',
       prev: 'Previous note',
       next: 'Next note',
-      goToNote: 'Go to note',
-      goToNoteSuffix: '',
+      goToNote: 'Go to note {number}',
       emptyTitle: 'No sticky notes yet',
       emptyHint: 'Tap “New note” to write one, or tell DSH: “Put this on my sticky notes.”',
       emptyAction: 'Write the first note',
@@ -221,6 +235,654 @@ window.__ModuleLoader__.load({
       errForbidden: 'Not allowed to use the sticky-notes service',
       errAuth: 'Sticky-notes service is not ready. Retry shortly.',
       errGeneric: 'That did not work. Please try again.',
+      defaultUrgent: 'Urgent · P0',
+      defaultImportant: 'Important · To do',
+      defaultProgress: 'In progress · Info',
+      defaultDone: 'Done · Confirmed',
+      defaultIdea: 'Idea · Later',
+      defaultNote: 'Normal · Note',
+    }
+
+    const ja = {
+      "title": "付箋",
+      "guideTitle": "付箋",
+      "guideDescription": "重要なポイントや ToDo、DSH からのリマインダーをカラフルな付箋スタックにまとめます",
+      "subtitle": "大事なことを会話の横に貼っておけます。付箋を追加したり、次へめくったりできます。",
+      "newNote": "新規",
+      "newNoteTitle": "新しい付箋を書く",
+      "editNote": "付箋を編集",
+      "categories": "カテゴリ",
+      "categoriesTitle": "カテゴリと色",
+      "categoriesHint": "色ごとに意味を持たせられます。優先度、状態、トピックなど、使い方は自由です。色見本をクリックすると色を変更でき、名前を変えて Enter を押すか、入力欄から離れると保存されます。",
+      "addCategory": "カテゴリを追加",
+      "newCategoryPlaceholder": "例：今週の重点、返信待ち、アイデア",
+      "categoryName": "カテゴリ名",
+      "pickColor": "色を選択",
+      "colorMeaning": "カテゴリの色",
+      "deleteCategory": "カテゴリを削除",
+      "deleteCategoryConfirm": "削除を確認",
+      "deleteCategoryCancel": "キャンセル",
+      "categoryInUse": "このカテゴリはまだ付箋で使われています。先に別のカテゴリへ移してください",
+      "categoryMin": "カテゴリは最低 1 つ残してください",
+      "categoryLimitReached": "カテゴリの上限（24 件）に達しました",
+      "deckLabel": "付箋スタック",
+      "prev": "前の付箋",
+      "next": "次の付箋",
+      "goToNote": "付箋 {number} に移動",
+      "emptyTitle": "まだ付箋がありません",
+      "emptyHint": "「新規」を押して書くか、DSH に「これを付箋に書いておいて」と伝えてください。",
+      "emptyAction": "最初の付箋を書く",
+      "byUser": "自分",
+      "byDsh": "DSH",
+      "pin": "ピン留め",
+      "pinTitle": "一番上に移動",
+      "edit": "編集",
+      "delete": "削除",
+      "deleteConfirm": "この付箋を削除しますか？",
+      "cancel": "キャンセル",
+      "confirmDelete": "削除する",
+      "titleLabel": "タイトル（任意）",
+      "titlePlaceholder": "付箋に短いタイトルを付ける",
+      "contentLabel": "内容",
+      "contentPlaceholder": "ここに書いてください… 複数行対応",
+      "saveChanges": "変更を保存",
+      "stickIt": "貼り付ける",
+      "saving": "保存中…",
+      "backToNotes": "付箋に戻る",
+      "timeJustNow": "たった今",
+      "timeMinutes": "分前",
+      "timeHours": "時間前",
+      "timeDays": "日前",
+      "dateLocale": "ja-JP",
+      "noteCount": "件の付箋",
+      "localOnly": "データはこの端末にのみ保存されます",
+      "dshHint": "DSH に「付箋に書いておいて」と伝えることでも書き込めます",
+      "share": "チャットへ送る",
+      "shareTitle": "この付箋を別のチャットへ送る",
+      "shareHint": "送信先チャットの入力欄に、まだ送信されていない下書きとして入ります。下書きの末尾には付箋 ID とローカルの索引パスが付き、送信先のチャットから元の付箋をたどれます。",
+      "shareSearch": "チャットを検索…",
+      "shareEmpty": "ほかのチャットが見つかりません",
+      "shareUntitled": "無題のチャット",
+      "shareBlank": "空のチャット",
+      "shareSending": "入れています…",
+      "shareSentPrefix": "「",
+      "shareSentSuffix": "」に送りました。入力欄に未送信の下書きとして入っています。",
+      "shareFailed": "このチャットへの送信に失敗しました。もう一度お試しください。",
+      "shareBlocked": "このチャットは現在下書きを受け付けられません。しばらくしてからお試しください。",
+      "shareTargetChanged": "このチャットはアーカイブされたか、現在のワークスペースから移動しました。別のチャットを選んでください。",
+      "shareNavFailed": "下書きは追加されましたが、自動で移動できませんでした。サイドバーからそのチャットを開いてください。",
+      "shareBadge": "付箋",
+      "shareSourceLabel": "DSH 付箋の出典",
+      "shareIndexLabel": "索引",
+      "shareFootHint": "下書きに入るだけで、自動送信はされません",
+      "openSidebar": "サイドバーで開く",
+      "details": "詳細",
+      "inlineEmpty": "まだ付箋がありません",
+      "inlineEmptyHint": "ここに付箋を書くか、サイドバーで全体を見てください。",
+      "inlineLoading": "付箋を読み込み中…",
+      "syncIssue": "同期が一時的に途切れています。再試行中…",
+      "retry": "再試行",
+      "loading": "付箋を読み込み中…",
+      "loadFailed": "付箋を読み込めませんでした。もう一度お試しください。",
+      "saveFailed": "操作に失敗しました。もう一度お試しください。",
+      "networkError": "付箋サービスに接続できません",
+      "errEmpty": "付箋の内容を入力してください",
+      "errContentLong": "内容が長すぎます（最大 6000 文字）",
+      "errTitleLong": "タイトルが長すぎます（最大 120 文字）",
+      "errColorNotFound": "このカテゴリはもうありません。選び直してください",
+      "errNoteNotFound": "この付箋はもうありません。削除された可能性があります",
+      "errCategoryInUse": "このカテゴリはまだ付箋で使われています。先に別のカテゴリへ移してください",
+      "errCategoryMin": "カテゴリは最低 1 つ必要です",
+      "errCategoryLimit": "カテゴリの上限（24 件）に達しました",
+      "errNoteLimit": "付箋がいっぱいです（最大 100 件）",
+      "errCategoryNameEmpty": "カテゴリ名を入力してください",
+      "errCategoryNameLong": "カテゴリ名が長すぎます（最大 40 文字）",
+      "errInvalidColor": "色の形式が正しくありません",
+      "errNothing": "変更する内容がありません",
+      "errForbidden": "付箋サービスへのアクセス権がありません",
+      "errAuth": "付箋サービスの準備ができていません。しばらくしてからお試しください",
+      "errGeneric": "操作に失敗しました。もう一度お試しください。",
+      "defaultUrgent": "緊急 · P0",
+      "defaultImportant": "重要 · 対応待ち",
+      "defaultProgress": "進行中 · 情報",
+      "defaultDone": "完了 · 確認済み",
+      "defaultIdea": "アイデア · あとで",
+      "defaultNote": "通常 · メモ"
+    }
+
+    const es = {
+      "title": "Notas",
+      "guideTitle": "Notas adhesivas",
+      "guideDescription": "Guarda ideas clave, tareas pendientes y recordatorios de DSH en una colorida pila de notas adhesivas",
+      "subtitle": "Fija lo importante junto a la conversación. Añade una nota o pasa a la siguiente.",
+      "newNote": "Nueva nota",
+      "newNoteTitle": "Escribir una nota nueva",
+      "editNote": "Editar nota",
+      "categories": "Categorías",
+      "categoriesTitle": "Categorías y colores",
+      "categoriesHint": "Dale un significado a cada color: prioridad, estado, tema o lo que mejor se adapte a tu flujo. Haz clic en una muestra para cambiar su color; escribe un nombre nuevo y pulsa Intro o sal del campo para guardarlo.",
+      "addCategory": "Añadir categoría",
+      "newCategoryPlaceholder": "p. ej., Esta semana, Esperando respuesta, Ideas",
+      "categoryName": "Nombre de la categoría",
+      "pickColor": "Elegir color",
+      "colorMeaning": "Color de la categoría",
+      "deleteCategory": "Eliminar categoría",
+      "deleteCategoryConfirm": "Confirmar eliminación",
+      "deleteCategoryCancel": "Cancelar",
+      "categoryInUse": "Aún hay notas que usan esta categoría. Reasígnalas primero.",
+      "categoryMin": "Conserva al menos una categoría",
+      "categoryLimitReached": "Límite de categorías alcanzado (24)",
+      "deckLabel": "Pila de notas adhesivas",
+      "prev": "Nota anterior",
+      "next": "Nota siguiente",
+      "goToNote": "Ir a la nota {number}",
+      "emptyTitle": "Aún no hay notas adhesivas",
+      "emptyHint": "Pulsa «Nueva nota» para escribir una, o dile a DSH: «Pon esto en mis notas adhesivas».",
+      "emptyAction": "Escribir la primera nota",
+      "byUser": "Yo",
+      "byDsh": "DSH",
+      "pin": "Fijar",
+      "pinTitle": "Mover arriba",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar esta nota?",
+      "cancel": "Cancelar",
+      "confirmDelete": "Eliminar",
+      "titleLabel": "Título (opcional)",
+      "titlePlaceholder": "Pon un título breve a esta nota",
+      "contentLabel": "Contenido",
+      "contentPlaceholder": "Escribe algo… puedes usar varias líneas",
+      "saveChanges": "Guardar cambios",
+      "stickIt": "Pegar nota",
+      "saving": "Guardando…",
+      "backToNotes": "Volver a las notas",
+      "timeJustNow": "ahora mismo",
+      "timeMinutes": "min. atrás",
+      "timeHours": "h atrás",
+      "timeDays": "d atrás",
+      "dateLocale": "es-ES",
+      "noteCount": "notas",
+      "localOnly": "Datos guardados solo en este dispositivo",
+      "dshHint": "También puedes decirle a DSH: «Añade esto a mis notas adhesivas».",
+      "share": "Enviar a un chat",
+      "shareTitle": "Enviar esta nota a otro chat",
+      "shareHint": "Se colocará en el cuadro de entrada del chat de destino como borrador sin enviar. El borrador termina con el ID de la nota y la ruta del índice local para que el chat receptor pueda consultar su origen.",
+      "shareSearch": "Buscar chats…",
+      "shareEmpty": "No se encontraron otros chats",
+      "shareUntitled": "Chat sin título",
+      "shareBlank": "Chat vacío",
+      "shareSending": "Colocando…",
+      "shareSentPrefix": "Enviado a «",
+      "shareSentSuffix": "». Está en el cuadro de entrada como borrador sin enviar.",
+      "shareFailed": "No se pudo enviar la nota a ese chat. Inténtalo de nuevo.",
+      "shareBlocked": "Ese chat no puede aceptar un borrador ahora mismo. Inténtalo de nuevo.",
+      "shareTargetChanged": "Ese chat se archivó o salió de este espacio de trabajo. Elige otro chat.",
+      "shareNavFailed": "El borrador se añadió, pero la navegación automática falló. Abre ese chat desde la barra lateral.",
+      "shareBadge": "Nota adhesiva",
+      "shareSourceLabel": "Origen de la nota adhesiva de DSH",
+      "shareIndexLabel": "Índice",
+      "shareFootHint": "Solo escribe un borrador; nunca se envía automáticamente",
+      "openSidebar": "Abrir en la barra lateral",
+      "details": "Detalles",
+      "inlineEmpty": "Aún no hay notas adhesivas",
+      "inlineEmptyHint": "Escribe una nota aquí o abre la barra lateral para verlas todas.",
+      "inlineLoading": "Cargando notas adhesivas…",
+      "syncIssue": "Sincronización interrumpida; reintentando…",
+      "retry": "Reintentar",
+      "loading": "Cargando notas adhesivas…",
+      "loadFailed": "No se pudieron cargar las notas adhesivas. Inténtalo de nuevo.",
+      "saveFailed": "No se pudo completar la acción. Inténtalo de nuevo.",
+      "networkError": "No se puede conectar con el servicio de notas adhesivas",
+      "errEmpty": "Una nota adhesiva no puede estar vacía",
+      "errContentLong": "El contenido es demasiado largo (máximo 6000 caracteres)",
+      "errTitleLong": "El título es demasiado largo (máximo 120 caracteres)",
+      "errColorNotFound": "Esa categoría ya no existe. Elige otra.",
+      "errNoteNotFound": "Esa nota adhesiva ya no existe. Puede que se haya eliminado.",
+      "errCategoryInUse": "Aún hay notas que usan esta categoría. Reasígnalas primero.",
+      "errCategoryMin": "Debe quedar al menos una categoría",
+      "errCategoryLimit": "Límite de categorías alcanzado (24)",
+      "errNoteLimit": "Las notas adhesivas están llenas (100)",
+      "errCategoryNameEmpty": "El nombre de la categoría no puede estar vacío",
+      "errCategoryNameLong": "El nombre de la categoría es demasiado largo (máximo 40 caracteres)",
+      "errInvalidColor": "El formato del color no es válido",
+      "errNothing": "No hay nada que actualizar",
+      "errForbidden": "No tienes permiso para usar el servicio de notas adhesivas",
+      "errAuth": "El servicio de notas adhesivas aún no está listo. Inténtalo en breve.",
+      "errGeneric": "No se pudo completar la acción. Inténtalo de nuevo.",
+      "defaultUrgent": "Urgente · P0",
+      "defaultImportant": "Importante · Pendiente",
+      "defaultProgress": "En curso · Info",
+      "defaultDone": "Hecho · Confirmado",
+      "defaultIdea": "Idea · Más tarde",
+      "defaultNote": "Normal · Nota"
+    }
+
+    const fr = {
+      "title": "Pense-bêtes",
+      "guideTitle": "Pense-bêtes",
+      "guideDescription": "Conservez les points clés, les tâches et les rappels DSH dans une pile colorée de pense-bêtes",
+      "subtitle": "Épinglez ce qui compte à côté de la conversation. Ajoutez une note ou passez à la suivante.",
+      "newNote": "Nouvelle note",
+      "newNoteTitle": "Écrire une nouvelle note",
+      "editNote": "Modifier la note",
+      "categories": "Catégories",
+      "categoriesTitle": "Catégories et couleurs",
+      "categoriesHint": "Donnez un sens à chaque couleur : priorité, statut, thème ou ce qui convient à votre organisation. Cliquez sur une pastille pour changer sa couleur ; renommez puis appuyez sur Entrée ou quittez le champ pour enregistrer.",
+      "addCategory": "Ajouter une catégorie",
+      "newCategoryPlaceholder": "ex. Cette semaine, En attente, Idées",
+      "categoryName": "Nom de la catégorie",
+      "pickColor": "Choisir la couleur",
+      "colorMeaning": "Couleur de la catégorie",
+      "deleteCategory": "Supprimer la catégorie",
+      "deleteCategoryConfirm": "Confirmer la suppression",
+      "deleteCategoryCancel": "Annuler",
+      "categoryInUse": "Des notes utilisent encore cette catégorie — réaffectez-les d’abord",
+      "categoryMin": "Conservez au moins une catégorie",
+      "categoryLimitReached": "Limite de catégories atteinte (24)",
+      "deckLabel": "Pile de pense-bêtes",
+      "prev": "Note précédente",
+      "next": "Note suivante",
+      "goToNote": "Aller à la note {number}",
+      "emptyTitle": "Aucun pense-bête pour le moment",
+      "emptyHint": "Appuyez sur « Nouvelle note » pour en écrire une, ou dites à DSH : « Mets ça dans mes pense-bêtes. »",
+      "emptyAction": "Écrire la première note",
+      "byUser": "Moi",
+      "byDsh": "DSH",
+      "pin": "Épingler",
+      "pinTitle": "Placer en haut",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "deleteConfirm": "Supprimer cette note ?",
+      "cancel": "Annuler",
+      "confirmDelete": "Supprimer",
+      "titleLabel": "Titre (facultatif)",
+      "titlePlaceholder": "Donnez un titre court à cette note",
+      "contentLabel": "Contenu",
+      "contentPlaceholder": "Écrivez quelque chose… plusieurs lignes possibles",
+      "saveChanges": "Enregistrer les modifications",
+      "stickIt": "Coller la note",
+      "saving": "Enregistrement…",
+      "backToNotes": "Retour aux notes",
+      "timeJustNow": "à l’instant",
+      "timeMinutes": "min",
+      "timeHours": "h",
+      "timeDays": "j",
+      "dateLocale": "fr-FR",
+      "noteCount": "notes",
+      "localOnly": "Données enregistrées uniquement sur cet appareil",
+      "dshHint": "Vous pouvez aussi dire à DSH : « Ajoute ça à mes pense-bêtes. »",
+      "share": "Envoyer vers une discussion",
+      "shareTitle": "Envoyer cette note vers une autre discussion",
+      "shareHint": "Elle sera placée dans la zone de saisie de la discussion cible comme brouillon non envoyé. Le brouillon se termine par l’ID de la note et le chemin de l’index local pour que la discussion destinataire puisse retrouver sa source.",
+      "shareSearch": "Rechercher des discussions…",
+      "shareEmpty": "Aucune autre discussion trouvée",
+      "shareUntitled": "Discussion sans titre",
+      "shareBlank": "Discussion vide",
+      "shareSending": "Placement…",
+      "shareSentPrefix": "Envoyé vers « ",
+      "shareSentSuffix": " » — le contenu est dans la zone de saisie, en brouillon non envoyé.",
+      "shareFailed": "Impossible d’envoyer la note vers cette discussion. Réessayez.",
+      "shareBlocked": "Cette discussion ne peut pas accepter de brouillon pour le moment. Réessayez.",
+      "shareTargetChanged": "Cette discussion a été archivée ou a quitté cet espace de travail. Choisissez-en une autre.",
+      "shareNavFailed": "Le brouillon a été ajouté, mais la navigation automatique a échoué. Ouvrez cette discussion depuis la barre latérale.",
+      "shareBadge": "Pense-bête",
+      "shareSourceLabel": "Source du pense-bête DSH",
+      "shareIndexLabel": "Index",
+      "shareFootHint": "Écrit seulement un brouillon — jamais envoyé automatiquement",
+      "openSidebar": "Ouvrir dans la barre latérale",
+      "details": "Détails",
+      "inlineEmpty": "Aucun pense-bête pour le moment",
+      "inlineEmptyHint": "Écrivez une note ici ou ouvrez la barre latérale pour tout voir.",
+      "inlineLoading": "Chargement des pense-bêtes…",
+      "syncIssue": "Synchronisation interrompue — nouvelle tentative…",
+      "retry": "Réessayer",
+      "loading": "Chargement des pense-bêtes…",
+      "loadFailed": "Impossible de charger les pense-bêtes. Réessayez.",
+      "saveFailed": "L’action n’a pas abouti. Réessayez.",
+      "networkError": "Impossible de joindre le service de pense-bêtes",
+      "errEmpty": "Un pense-bête ne peut pas être vide",
+      "errContentLong": "Le contenu est trop long (6000 caractères maximum)",
+      "errTitleLong": "Le titre est trop long (120 caractères maximum)",
+      "errColorNotFound": "Cette catégorie n’existe plus. Choisissez-en une autre.",
+      "errNoteNotFound": "Ce pense-bête n’existe plus. Il a peut-être été supprimé.",
+      "errCategoryInUse": "Des notes utilisent encore cette catégorie. Réaffectez-les d’abord.",
+      "errCategoryMin": "Au moins une catégorie doit rester",
+      "errCategoryLimit": "Limite de catégories atteinte (24)",
+      "errNoteLimit": "Les pense-bêtes sont pleins (100)",
+      "errCategoryNameEmpty": "Le nom de la catégorie ne peut pas être vide",
+      "errCategoryNameLong": "Le nom de la catégorie est trop long (40 caractères maximum)",
+      "errInvalidColor": "Le format de la couleur est invalide",
+      "errNothing": "Rien à mettre à jour",
+      "errForbidden": "Accès au service de pense-bêtes non autorisé",
+      "errAuth": "Le service de pense-bêtes n’est pas encore prêt. Réessayez dans un instant.",
+      "errGeneric": "L’action n’a pas abouti. Réessayez.",
+      "defaultUrgent": "Urgent · P0",
+      "defaultImportant": "Important · À faire",
+      "defaultProgress": "En cours · Info",
+      "defaultDone": "Terminé · Confirmé",
+      "defaultIdea": "Idée · Plus tard",
+      "defaultNote": "Normal · Remarque"
+    }
+
+    const de = {
+      "title": "Haftnotizen",
+      "guideTitle": "Haftnotizen",
+      "guideDescription": "Wichtige Punkte, To-dos und DSH-Erinnerungen als farbige Haftnotizen sammeln",
+      "subtitle": "Wichtiges direkt neben dem Gespräch notieren. Neue Notiz anlegen oder weiterblättern.",
+      "newNote": "Neue Notiz",
+      "newNoteTitle": "Neue Notiz schreiben",
+      "editNote": "Notiz bearbeiten",
+      "categories": "Kategorien",
+      "categoriesTitle": "Kategorien & Farben",
+      "categoriesHint": "Gib jeder Farbe eine Bedeutung – Priorität, Status, Thema oder was zu deinem Arbeitsablauf passt. Klicke auf ein Farbfeld, um die Farbe zu ändern; Namen bearbeiten und mit der Eingabetaste oder beim Verlassen des Felds speichern.",
+      "addCategory": "Kategorie hinzufügen",
+      "newCategoryPlaceholder": "z. B. Diese Woche, Wartet auf Antwort, Ideen",
+      "categoryName": "Kategoriename",
+      "pickColor": "Farbe wählen",
+      "colorMeaning": "Kategoriefarbe",
+      "deleteCategory": "Kategorie löschen",
+      "deleteCategoryConfirm": "Löschen bestätigen",
+      "deleteCategoryCancel": "Abbrechen",
+      "categoryInUse": "Notizen verwenden diese Kategorie noch – ordne sie zuerst neu zu",
+      "categoryMin": "Mindestens eine Kategorie muss bleiben",
+      "categoryLimitReached": "Kategorienlimit erreicht (24)",
+      "deckLabel": "Stapel Haftnotizen",
+      "prev": "Vorherige Notiz",
+      "next": "Nächste Notiz",
+      "goToNote": "Zu Notiz {number} springen",
+      "emptyTitle": "Noch keine Haftnotizen",
+      "emptyHint": "Klicke auf „Neue Notiz“, um eine zu schreiben, oder sag DSH: „Schreib das auf meine Haftnotizen.“",
+      "emptyAction": "Erste Notiz schreiben",
+      "byUser": "Ich",
+      "byDsh": "DSH",
+      "pin": "Anheften",
+      "pinTitle": "Nach oben verschieben",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirm": "Diese Notiz löschen?",
+      "cancel": "Abbrechen",
+      "confirmDelete": "Löschen",
+      "titleLabel": "Titel (optional)",
+      "titlePlaceholder": "Kurzer Titel für diese Notiz",
+      "contentLabel": "Inhalt",
+      "contentPlaceholder": "Schreib etwas … mehrere Zeilen möglich",
+      "saveChanges": "Änderungen speichern",
+      "stickIt": "Anhängen",
+      "saving": "Wird gespeichert…",
+      "backToNotes": "Zurück zu den Notizen",
+      "timeJustNow": "gerade eben",
+      "timeMinutes": "Min.",
+      "timeHours": "Std.",
+      "timeDays": "Tage",
+      "dateLocale": "de-DE",
+      "noteCount": "Notizen",
+      "localOnly": "Nur auf diesem Gerät gespeichert",
+      "dshHint": "Du kannst DSH auch sagen: „Füge das meinen Haftnotizen hinzu.“",
+      "share": "An Chat senden",
+      "shareTitle": "Diese Notiz an einen anderen Chat senden",
+      "shareHint": "Sie wird als ungesendeter Entwurf in das Eingabefeld des Ziel-Chats eingefügt. Am Ende stehen die Notiz-ID und der lokale Indexpfad, damit der Empfänger-Chat die Quelle nachschlagen kann.",
+      "shareSearch": "Chats durchsuchen…",
+      "shareEmpty": "Keine weiteren Chats gefunden",
+      "shareUntitled": "Unbenannter Chat",
+      "shareBlank": "Leerer Chat",
+      "shareSending": "Wird eingefügt…",
+      "shareSentPrefix": "An „",
+      "shareSentSuffix": "“ gesendet. Der Inhalt steht als ungesendeter Entwurf im Eingabefeld.",
+      "shareFailed": "Die Notiz konnte nicht an diesen Chat gesendet werden. Bitte versuche es erneut.",
+      "shareBlocked": "Dieser Chat kann gerade keinen Entwurf aufnehmen. Bitte versuche es erneut.",
+      "shareTargetChanged": "Dieser Chat wurde archiviert oder hat diesen Arbeitsbereich verlassen. Bitte wähle einen anderen Chat.",
+      "shareNavFailed": "Der Entwurf wurde eingefügt, aber die automatische Navigation ist fehlgeschlagen. Öffne diesen Chat über die Seitenleiste.",
+      "shareBadge": "Haftnotiz",
+      "shareSourceLabel": "DSH-Haftnotizquelle",
+      "shareIndexLabel": "Index",
+      "shareFootHint": "Nur ein Entwurf – wird nie automatisch gesendet",
+      "openSidebar": "In Seitenleiste öffnen",
+      "details": "Details",
+      "inlineEmpty": "Noch keine Haftnotizen",
+      "inlineEmptyHint": "Schreib hier eine Notiz oder öffne die Seitenleiste für alle Notizen.",
+      "inlineLoading": "Haftnotizen werden geladen…",
+      "syncIssue": "Synchronisierung unterbrochen – neuer Versuch…",
+      "retry": "Erneut versuchen",
+      "loading": "Haftnotizen werden geladen…",
+      "loadFailed": "Haftnotizen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "saveFailed": "Das hat nicht geklappt. Bitte versuche es erneut.",
+      "networkError": "Der Haftnotizendienst ist nicht erreichbar",
+      "errEmpty": "Eine Haftnotiz darf nicht leer sein",
+      "errContentLong": "Der Inhalt ist zu lang (max. 6000 Zeichen)",
+      "errTitleLong": "Der Titel ist zu lang (max. 120 Zeichen)",
+      "errColorNotFound": "Diese Kategorie existiert nicht mehr. Wähle eine andere.",
+      "errNoteNotFound": "Diese Haftnotiz existiert nicht mehr. Sie wurde möglicherweise gelöscht.",
+      "errCategoryInUse": "Notizen verwenden diese Kategorie noch. Ordne sie zuerst neu zu.",
+      "errCategoryMin": "Mindestens eine Kategorie muss bleiben",
+      "errCategoryLimit": "Kategorienlimit erreicht (24)",
+      "errNoteLimit": "Die Haftnotizen sind voll (100)",
+      "errCategoryNameEmpty": "Der Kategoriename darf nicht leer sein",
+      "errCategoryNameLong": "Der Kategoriename ist zu lang (max. 40 Zeichen)",
+      "errInvalidColor": "Ungültiges Farbformat",
+      "errNothing": "Es gibt nichts zu aktualisieren",
+      "errForbidden": "Keine Berechtigung für den Haftnotizendienst",
+      "errAuth": "Der Haftnotizendienst ist noch nicht bereit. Bitte gleich erneut versuchen.",
+      "errGeneric": "Das hat nicht geklappt. Bitte versuche es erneut.",
+      "defaultUrgent": "Dringend · P0",
+      "defaultImportant": "Wichtig · Offen",
+      "defaultProgress": "In Arbeit · Info",
+      "defaultDone": "Erledigt · Bestätigt",
+      "defaultIdea": "Idee · Später",
+      "defaultNote": "Normal · Notiz"
+    }
+
+    const ru = {
+      "title": "Стикеры",
+      "guideTitle": "Стикеры",
+      "guideDescription": "Сохраняйте ключевые мысли, задачи и напоминания DSH в виде красочной стопки стикеров",
+      "subtitle": "Закрепляйте важное рядом с перепиской. Добавьте заметку или перелистните к следующей.",
+      "newNote": "Новый стикер",
+      "newNoteTitle": "Написать новый стикер",
+      "editNote": "Редактировать стикер",
+      "categories": "Категории",
+      "categoriesTitle": "Категории и цвета",
+      "categoriesHint": "Задайте каждому цвету значение: приоритет, статус, тему или что удобно. Нажмите на образец, чтобы сменить цвет; переименуйте и нажмите Enter или просто уйдите из поля, чтобы сохранить.",
+      "addCategory": "Добавить категорию",
+      "newCategoryPlaceholder": "например: На этой неделе, Ждём ответа, Идеи",
+      "categoryName": "Название категории",
+      "pickColor": "Выбрать цвет",
+      "colorMeaning": "Цвет категории",
+      "deleteCategory": "Удалить категорию",
+      "deleteCategoryConfirm": "Подтвердить удаление",
+      "deleteCategoryCancel": "Отмена",
+      "categoryInUse": "В этой категории ещё есть стикеры — сначала перенесите их в другие",
+      "categoryMin": "Должна остаться хотя бы одна категория",
+      "categoryLimitReached": "Достигнут лимит категорий (24)",
+      "deckLabel": "Стопка стикеров",
+      "prev": "Предыдущий стикер",
+      "next": "Следующий стикер",
+      "goToNote": "Перейти к стикеру {number}",
+      "emptyTitle": "Стикеров пока нет",
+      "emptyHint": "Нажмите «Новый стикер», чтобы написать его, или скажите DSH: «Добавь это в мои стикеры».",
+      "emptyAction": "Написать первый стикер",
+      "byUser": "Я",
+      "byDsh": "DSH",
+      "pin": "Закрепить",
+      "pinTitle": "Переместить наверх",
+      "edit": "Изменить",
+      "delete": "Удалить",
+      "deleteConfirm": "Удалить этот стикер?",
+      "cancel": "Отмена",
+      "confirmDelete": "Удалить",
+      "titleLabel": "Заголовок (необязательно)",
+      "titlePlaceholder": "Дайте стикеру короткий заголовок",
+      "contentLabel": "Текст",
+      "contentPlaceholder": "Напишите что-нибудь… можно несколько строк",
+      "saveChanges": "Сохранить изменения",
+      "stickIt": "Прикрепить",
+      "saving": "Сохранение…",
+      "backToNotes": "Назад к стикерам",
+      "timeJustNow": "только что",
+      "timeMinutes": "мин назад",
+      "timeHours": "ч назад",
+      "timeDays": "дн назад",
+      "dateLocale": "ru-RU",
+      "noteCount": "стикеров",
+      "localOnly": "Данные хранятся только на этом устройстве",
+      "dshHint": "Также можно сказать DSH: «Добавь это в мои стикеры».",
+      "share": "Отправить в чат",
+      "shareTitle": "Отправить стикер в другой чат",
+      "shareHint": "Он будет помещён в поле ввода выбранного чата как неотправленный черновик. В конце будут ID стикера и путь к локальному индексу, чтобы чат-получатель мог найти источник.",
+      "shareSearch": "Поиск чатов…",
+      "shareEmpty": "Других чатов не найдено",
+      "shareUntitled": "Чат без названия",
+      "shareBlank": "Пустой чат",
+      "shareSending": "Размещение…",
+      "shareSentPrefix": "Отправлено в «",
+      "shareSentSuffix": "». Содержимое находится в поле ввода как неотправленный черновик.",
+      "shareFailed": "Не удалось отправить стикер в этот чат. Попробуйте ещё раз.",
+      "shareBlocked": "Этот чат сейчас не может принять черновик. Попробуйте позже.",
+      "shareTargetChanged": "Этот чат был архивирован или перенесён из рабочего пространства. Выберите другой чат.",
+      "shareNavFailed": "Черновик добавлен, но автоматический переход не удался. Откройте этот чат в боковой панели.",
+      "shareBadge": "Стикер",
+      "shareSourceLabel": "Источник стикера DSH",
+      "shareIndexLabel": "Индекс",
+      "shareFootHint": "Только черновик — автоматически не отправляется",
+      "openSidebar": "Открыть в боковой панели",
+      "details": "Подробнее",
+      "inlineEmpty": "Стикеров пока нет",
+      "inlineEmptyHint": "Напишите стикер здесь или откройте боковую панель, чтобы увидеть все.",
+      "inlineLoading": "Загрузка стикеров…",
+      "syncIssue": "Синхронизация прервана — повторная попытка…",
+      "retry": "Повторить",
+      "loading": "Загрузка стикеров…",
+      "loadFailed": "Не удалось загрузить стикеры. Попробуйте ещё раз.",
+      "saveFailed": "Не получилось. Попробуйте ещё раз.",
+      "networkError": "Не удаётся подключиться к сервису стикеров",
+      "errEmpty": "Стикер не может быть пустым",
+      "errContentLong": "Слишком длинный текст (не более 6000 символов)",
+      "errTitleLong": "Слишком длинный заголовок (не более 120 символов)",
+      "errColorNotFound": "Этой категории больше нет. Выберите другую.",
+      "errNoteNotFound": "Этого стикера больше нет. Возможно, он был удалён.",
+      "errCategoryInUse": "В этой категории ещё есть стикеры. Сначала перенесите их.",
+      "errCategoryMin": "Должна остаться хотя бы одна категория",
+      "errCategoryLimit": "Достигнут лимит категорий (24)",
+      "errNoteLimit": "Стикеры заполнены (100)",
+      "errCategoryNameEmpty": "Название категории не может быть пустым",
+      "errCategoryNameLong": "Слишком длинное название категории (не более 40 символов)",
+      "errInvalidColor": "Неверный формат цвета",
+      "errNothing": "Нечего обновлять",
+      "errForbidden": "Нет доступа к сервису стикеров",
+      "errAuth": "Сервис стикеров ещё не готов. Повторите чуть позже.",
+      "errGeneric": "Не получилось. Попробуйте ещё раз.",
+      "defaultUrgent": "Срочно · P0",
+      "defaultImportant": "Важно · Сделать",
+      "defaultProgress": "В работе · Инфо",
+      "defaultDone": "Готово · Подтверждено",
+      "defaultIdea": "Идея · Позже",
+      "defaultNote": "Обычная · Заметка"
+    }
+
+    const pt = {
+      "title": "Notas adesivas",
+      "guideTitle": "Notas adesivas",
+      "guideDescription": "Guarde pontos importantes, tarefas e lembretes do DSH em uma pilha colorida de notas adesivas",
+      "subtitle": "Deixe o que importa ao lado da conversa. Adicione uma nota ou passe para a próxima.",
+      "newNote": "Nova nota",
+      "newNoteTitle": "Escrever uma nova nota",
+      "editNote": "Editar nota",
+      "categories": "Categorias",
+      "categoriesTitle": "Categorias e cores",
+      "categoriesHint": "Dê um significado a cada cor: prioridade, status, assunto ou o que combinar com seu fluxo. Clique em uma amostra para mudar a cor; renomeie e pressione Enter ou saia do campo para salvar.",
+      "addCategory": "Adicionar categoria",
+      "newCategoryPlaceholder": "ex.: Esta semana, Aguardando, Ideias",
+      "categoryName": "Nome da categoria",
+      "pickColor": "Escolher cor",
+      "colorMeaning": "Cor da categoria",
+      "deleteCategory": "Excluir categoria",
+      "deleteCategoryConfirm": "Confirmar exclusão",
+      "deleteCategoryCancel": "Cancelar",
+      "categoryInUse": "Ainda há notas usando esta categoria — mude-as de categoria primeiro",
+      "categoryMin": "Mantenha pelo menos uma categoria",
+      "categoryLimitReached": "Limite de categorias atingido (24)",
+      "deckLabel": "Pilha de notas adesivas",
+      "prev": "Nota anterior",
+      "next": "Próxima nota",
+      "goToNote": "Ir para a nota {number}",
+      "emptyTitle": "Nenhuma nota adesiva ainda",
+      "emptyHint": "Clique em “Nova nota” para escrever uma ou diga ao DSH: “Coloque isto nas minhas notas adesivas.”",
+      "emptyAction": "Escrever a primeira nota",
+      "byUser": "Eu",
+      "byDsh": "DSH",
+      "pin": "Fixar",
+      "pinTitle": "Mover para o topo",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "deleteConfirm": "Excluir esta nota?",
+      "cancel": "Cancelar",
+      "confirmDelete": "Excluir",
+      "titleLabel": "Título (opcional)",
+      "titlePlaceholder": "Dê um título curto a esta nota",
+      "contentLabel": "Conteúdo",
+      "contentPlaceholder": "Escreva algo… várias linhas permitidas",
+      "saveChanges": "Salvar alterações",
+      "stickIt": "Colar nota",
+      "saving": "Salvando…",
+      "backToNotes": "Voltar às notas",
+      "timeJustNow": "agora mesmo",
+      "timeMinutes": "min atrás",
+      "timeHours": "h atrás",
+      "timeDays": "d atrás",
+      "dateLocale": "pt-BR",
+      "noteCount": "notas",
+      "localOnly": "Dados salvos apenas neste dispositivo",
+      "dshHint": "Você também pode dizer ao DSH: “Adicione isto às minhas notas adesivas.”",
+      "share": "Enviar para conversa",
+      "shareTitle": "Enviar esta nota para outra conversa",
+      "shareHint": "Ela será colocada na caixa de entrada da conversa de destino como rascunho ainda não enviado. O rascunho termina com o ID da nota e o caminho do índice local para que a conversa destinatária possa consultar a origem.",
+      "shareSearch": "Pesquisar conversas…",
+      "shareEmpty": "Nenhuma outra conversa encontrada",
+      "shareUntitled": "Conversa sem título",
+      "shareBlank": "Conversa em branco",
+      "shareSending": "Colocando…",
+      "shareSentPrefix": "Enviado para “",
+      "shareSentSuffix": "”. Está na caixa de entrada como rascunho ainda não enviado.",
+      "shareFailed": "Não foi possível enviar a nota para essa conversa. Tente novamente.",
+      "shareBlocked": "Essa conversa não pode aceitar um rascunho agora. Tente novamente.",
+      "shareTargetChanged": "Essa conversa foi arquivada ou saiu deste espaço de trabalho. Escolha outra conversa.",
+      "shareNavFailed": "O rascunho foi adicionado, mas a navegação automática falhou. Abra essa conversa pela barra lateral.",
+      "shareBadge": "Nota adesiva",
+      "shareSourceLabel": "Origem da nota adesiva do DSH",
+      "shareIndexLabel": "Índice",
+      "shareFootHint": "Só grava um rascunho — nunca é enviado automaticamente",
+      "openSidebar": "Abrir na barra lateral",
+      "details": "Detalhes",
+      "inlineEmpty": "Nenhuma nota adesiva ainda",
+      "inlineEmptyHint": "Escreva uma nota aqui ou abra a barra lateral para ver todas.",
+      "inlineLoading": "Carregando notas adesivas…",
+      "syncIssue": "Sincronização interrompida — tentando novamente…",
+      "retry": "Tentar novamente",
+      "loading": "Carregando notas adesivas…",
+      "loadFailed": "Não foi possível carregar as notas adesivas. Tente novamente.",
+      "saveFailed": "Não deu certo. Tente novamente.",
+      "networkError": "Não é possível conectar ao serviço de notas adesivas",
+      "errEmpty": "Uma nota adesiva não pode ficar vazia",
+      "errContentLong": "O conteúdo é longo demais (máximo de 6000 caracteres)",
+      "errTitleLong": "O título é longo demais (máximo de 120 caracteres)",
+      "errColorNotFound": "Essa categoria não existe mais. Escolha outra.",
+      "errNoteNotFound": "Essa nota adesiva não existe mais. Ela pode ter sido excluída.",
+      "errCategoryInUse": "Ainda há notas usando esta categoria. Mude-as de categoria primeiro.",
+      "errCategoryMin": "Pelo menos uma categoria deve permanecer",
+      "errCategoryLimit": "Limite de categorias atingido (24)",
+      "errNoteLimit": "As notas adesivas estão cheias (100)",
+      "errCategoryNameEmpty": "O nome da categoria não pode ficar vazio",
+      "errCategoryNameLong": "O nome da categoria é longo demais (máximo de 40 caracteres)",
+      "errInvalidColor": "Formato de cor inválido",
+      "errNothing": "Nada para atualizar",
+      "errForbidden": "Sem permissão para usar o serviço de notas adesivas",
+      "errAuth": "O serviço de notas adesivas ainda não está pronto. Tente novamente em instantes.",
+      "errGeneric": "Não deu certo. Tente novamente.",
+      "defaultUrgent": "Urgente · P0",
+      "defaultImportant": "Importante · A fazer",
+      "defaultProgress": "Em andamento · Info",
+      "defaultDone": "Concluído · Confirmado",
+      "defaultIdea": "Ideia · Depois",
+      "defaultNote": "Normal · Nota"
     }
 
     const ICONS = {
@@ -395,11 +1057,16 @@ window.__ModuleLoader__.load({
       const diff = Math.max(0, now - parsed)
       const minutes = Math.floor(diff / 60000)
       if (minutes < 1) return t('timeJustNow')
-      if (minutes < 60) return `${minutes} ${t('timeMinutes')}`
-      const hours = Math.floor(minutes / 60)
-      if (hours < 24) return `${hours} ${t('timeHours')}`
-      const days = Math.floor(hours / 24)
-      if (days < 7) return `${days} ${t('timeDays')}`
+      try {
+        const rtf = new Intl.RelativeTimeFormat(t('dateLocale') || 'en-US', { numeric: 'always', style: 'short' })
+        if (minutes < 60) return rtf.format(-minutes, 'minute')
+        const hours = Math.floor(minutes / 60)
+        if (hours < 24) return rtf.format(-hours, 'hour')
+        const days = Math.floor(hours / 24)
+        if (days < 7) return rtf.format(-days, 'day')
+      } catch {
+        // Fall through to an absolute date when Intl.RelativeTimeFormat is unavailable.
+      }
       const date = new Date(parsed)
       try {
         const options = { month: 'short', day: 'numeric' }
@@ -427,6 +1094,28 @@ window.__ModuleLoader__.load({
       return paletteById.get(note.colorId) || { id: note.colorId, name: note.colorId, color: '#64748b' }
     }
 
+    function categoryLabel(category, t) {
+      if (!category) return ''
+      if (typeof category.nameKey === 'string' && category.nameKey !== '') {
+        const localized = t(category.nameKey)
+        if (typeof localized === 'string' && localized !== '' && localized !== category.nameKey) return localized
+      }
+      return category.name || category.id || ''
+    }
+
+    function localizedCount(count, t) {
+      const locale = t('dateLocale') || 'en-US'
+      const forms = NOTE_COUNT_FORMS[locale] || NOTE_COUNT_FORMS['en-US']
+      let form = forms.other
+      try {
+        const rule = new Intl.PluralRules(locale).select(count)
+        if (forms[rule]) form = forms[rule]
+      } catch {
+        // Keep the language's general plural form.
+      }
+      return `${count} ${form}`
+    }
+
     function suggestedColor(palette) {
       const used = new Set((palette || []).map(item => String(item.color || '').toLowerCase()))
       return SUGGESTED_COLORS.find(color => !used.has(color)) || SUGGESTED_COLORS[(palette || []).length % SUGGESTED_COLORS.length]
@@ -438,7 +1127,7 @@ window.__ModuleLoader__.load({
     }
 
     function promptForNote(note, category, t, indexFile) {
-      const label = `${t('shareBadge')} · ${category.name || category.id}`
+      const label = `${t('shareBadge')} · ${categoryLabel(category, t)}`
       const lines = [`[${label}]`]
       if (note.title && note.title.trim() !== '') lines.push(note.title.trim())
       lines.push(note.content)
@@ -555,13 +1244,14 @@ window.__ModuleLoader__.load({
 .dsn-textarea-wrap .dsn-textarea{padding-bottom:28px}
 .dsn-counter{position:absolute;right:10px;bottom:8px;font-size:10px;line-height:14px;color:var(--dsn-text-3);font-variant-numeric:tabular-nums;pointer-events:none;background:color-mix(in srgb,var(--dsn-card) 78%,transparent);padding:0 4px;border-radius:4px}
 .dsn-color-field{display:flex;flex-direction:column;gap:7px;min-width:0}
-.dsn-color-choices{display:flex;flex-wrap:wrap;gap:6px}
-.dsn-color-choice{appearance:none;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-width:0;padding:6px 10px;margin:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsn-accent) 26%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-accent) 6%,var(--dsn-card));color:var(--dsn-text-2);font-size:11px;line-height:16px;cursor:pointer;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
+.dsn-color-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch;min-width:0}
+.dsn-color-choice{appearance:none;display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;width:100%;max-width:100%;min-width:0;min-height:30px;padding:6px 9px;margin:0;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsn-accent) 26%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-accent) 6%,var(--dsn-card));color:var(--dsn-text-2);font-size:11px;line-height:16px;cursor:pointer;transition:border-color .15s,background .15s,color .15s,box-shadow .15s}
 .dsn-color-choice:hover:not(:disabled){border-color:color-mix(in srgb,var(--dsn-accent) 52%,var(--dsn-border));color:var(--dsn-text)}
 .dsn-color-choice[aria-pressed="true"]{border-color:var(--dsn-accent);color:var(--dsn-text);background:color-mix(in srgb,var(--dsn-accent) 15%,var(--dsn-card));box-shadow:0 0 0 2px color-mix(in srgb,var(--dsn-accent) 15%,transparent);font-weight:600}
 .dsn-color-choice:disabled{opacity:.6;cursor:default}
-.dsn-choice-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dsn-choice-check{display:inline-flex;color:var(--dsn-accent);flex:none}
+.dsn-choice-label{display:-webkit-box;flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;overflow-wrap:anywhere;white-space:normal;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.35}
+.dsn-choice-check{display:inline-flex;align-items:center;justify-content:center;flex:none;width:13px;height:13px;color:var(--dsn-accent);visibility:hidden}
+.dsn-color-choice[aria-pressed="true"] .dsn-choice-check{visibility:visible}
 .dsn-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px;flex-wrap:wrap}
 .dsn-editor-actions .dsn-btn{padding:9px 16px}
 .dsn-categories{margin-top:16px;display:flex;flex-direction:column;gap:10px}
@@ -749,21 +1439,22 @@ window.__ModuleLoader__.load({
       onConfirmDelete,
     }) {
       const accentStyle = { '--dsn-accent': category.color }
+      const categoryName = categoryLabel(category, t)
       return h(
         'article',
         {
           className: 'dsn-card',
           style: accentStyle,
-          'aria-label': `${category.name || category.id}: ${note.title || note.content.slice(0, 48)}`,
+          'aria-label': `${categoryName}: ${note.title || note.content.slice(0, 48)}`,
         },
         h(
           'div',
           { className: 'dsn-card-top' },
           h(
             'span',
-            { className: 'dsn-tag', title: category.name || category.id },
+            { className: 'dsn-tag', title: categoryName },
             h('span', { className: 'dsn-dot', style: { background: category.color } }),
-            h('span', { className: 'dsn-tag-label' }, category.name || category.id),
+            h('span', { className: 'dsn-tag-label' }, categoryName),
           ),
           h(
             'div',
@@ -963,10 +1654,10 @@ window.__ModuleLoader__.load({
                 className: 'dsn-legend-item',
                 style: { '--dsn-accent': item.color },
                 'data-active': item.id === active.colorId ? 'true' : 'false',
-                title: item.name,
+                title: categoryLabel(item, t),
               },
               h('span', { className: 'dsn-dot', style: { background: item.color } }),
-              h('span', { className: 'dsn-legend-label' }, item.name),
+              h('span', { className: 'dsn-legend-label' }, categoryLabel(item, t)),
             ),
           ),
         ),
@@ -1034,8 +1725,8 @@ window.__ModuleLoader__.load({
                       style: { '--dsn-accent': colorOf(note, paletteById) },
                       'data-active': index === activeIndex ? 'true' : 'false',
                       onClick: () => onGoTo(index),
-                      title: `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
-                      'aria-label': `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                      title: t('goToNote', { number: index + 1 }),
+                      'aria-label': t('goToNote', { number: index + 1 }),
                       'aria-current': index === activeIndex ? 'true' : undefined,
                     }),
                   ),
@@ -1143,12 +1834,12 @@ window.__ModuleLoader__.load({
                   style: { '--dsn-accent': item.color },
                   'aria-pressed': selected,
                   disabled: busy,
-                  title: item.name,
+                  title: categoryLabel(item, t),
                   onClick: () => onChange({ colorId: item.id }),
                 },
                 h('span', { className: 'dsn-dot', style: { background: item.color } }),
-                h('span', { className: 'dsn-choice-label' }, item.name),
-                selected ? h('span', { className: 'dsn-choice-check' }, h(Icon, { name: 'check', size: 13 })) : null,
+                h('span', { className: 'dsn-choice-label' }, categoryLabel(item, t)),
+                h('span', { className: 'dsn-choice-check', 'aria-hidden': 'true' }, h(Icon, { name: 'check', size: 13 })),
               )
             }),
           ),
@@ -1172,25 +1863,26 @@ window.__ModuleLoader__.load({
     }
 
     function CategoryRow({ category, count, canDelete, t, onSave, onDelete }) {
-      const [name, setName] = useState(category.name)
+      const displayName = categoryLabel(category, t)
+      const [name, setName] = useState(displayName)
       const [confirming, setConfirming] = useState(false)
 
       useEffect(() => {
-        setName(category.name)
-      }, [category.name])
+        setName(displayName)
+      }, [displayName])
 
       const commitName = async () => {
         const nextName = name.replace(/\s+/g, ' ').trim()
-        if (nextName === category.name) {
-          if (name !== category.name) setName(category.name)
+        if (nextName === displayName) {
+          if (name !== displayName) setName(displayName)
           return
         }
         if (nextName === '') {
-          setName(category.name)
+          setName(displayName)
           return
         }
         const ok = await onSave(category.id, { name: nextName })
-        if (!ok) setName(category.name)
+        if (!ok) setName(displayName)
       }
 
       const handleNameKeyDown = event => {
@@ -1199,7 +1891,7 @@ window.__ModuleLoader__.load({
           event.currentTarget.blur()
         } else if (event.key === 'Escape') {
           event.preventDefault()
-          setName(category.name)
+          setName(displayName)
           event.currentTarget.blur()
         }
       }
@@ -1214,7 +1906,7 @@ window.__ModuleLoader__.load({
           className: 'dsn-color-picker',
           value: category.color,
           onChange: event => onSave(category.id, { color: event.target.value }),
-          'aria-label': `${t('pickColor')}: ${category.name}`,
+          'aria-label': `${t('pickColor')}: ${displayName}`,
           title: t('pickColor'),
         }),
         h(
@@ -1225,7 +1917,7 @@ window.__ModuleLoader__.load({
             className: 'dsn-cat-name-input',
             value: name,
             maxLength: MAX_CATEGORY_NAME,
-            'aria-label': `${t('categoryName')}: ${category.name}`,
+            'aria-label': `${t('categoryName')}: ${displayName}`,
             title: t('categoryName'),
             onChange: event => setName(event.target.value),
             onBlur: commitName,
@@ -1234,7 +1926,7 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'dsn-cat-meta' },
-            h('span', null, `${count} ${t('noteCount')}`),
+            h('span', null, localizedCount(count, t)),
             h('span', { className: 'dsn-cat-dot-sep', 'aria-hidden': 'true' }, '·'),
             h('span', { className: 'dsn-cat-code' }, category.id),
             h('span', { className: 'dsn-cat-dot-sep', 'aria-hidden': 'true' }, '·'),
@@ -1752,7 +2444,7 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'dsn-logo' }, h(Icon, { name: 'note', size: 19 })),
                 h('h2', { className: 'dsn-title' }, t('title')),
                 state !== null && notes.length > 0
-                  ? h('span', { className: 'dsn-count', title: `${notes.length} ${t('noteCount')}` }, notes.length)
+                  ? h('span', { className: 'dsn-count', title: localizedCount(notes.length, t) }, notes.length)
                   : null,
               ),
               h('p', { className: 'dsn-subtitle' }, t('subtitle')),
@@ -1836,6 +2528,7 @@ window.__ModuleLoader__.load({
     }
 
     function ShareDialog({ note, category, indexFile, ctx, t, currentSessionId, onClose, onSent }) {
+      const categoryName = categoryLabel(category, t)
       const [query, setQuery] = useState('')
       const [snapshot, setSnapshot] = useState(() => ctx.sessions.list.getSnapshot())
       const [workspaceSnapshot, setWorkspaceSnapshot] = useState(() => {
@@ -1852,7 +2545,7 @@ window.__ModuleLoader__.load({
       const previousFocusRef = useRef(null)
       const aliveRef = useRef(true)
       const sendingRef = useRef(false)
-      const prompt = useMemo(() => promptForNote(note, category, t, indexFile), [note, category, t, indexFile])
+      const prompt = useMemo(() => promptForNote(note, category, t, indexFile), [note, category, categoryName, t, indexFile])
 
       useEffect(() => {
         aliveRef.current = true
@@ -2106,12 +2799,12 @@ window.__ModuleLoader__.load({
             { className: 'dsn-share-preview', style: { '--dsn-accent': category.color } },
             h(
               'span',
-              { className: 'dsn-tag', title: category.name || category.id },
+              { className: 'dsn-tag', title: categoryName },
               h('span', { className: 'dsn-dot', style: { background: category.color } }),
               h(
                 'span',
                 { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
-                category.name || category.id,
+                categoryName,
               ),
             ),
             note.title ? h('div', { className: 'dsn-share-note-title' }, note.title) : null,
@@ -2204,21 +2897,22 @@ window.__ModuleLoader__.load({
       onCancelDelete,
       onConfirmDelete,
     }) {
+      const categoryName = categoryLabel(category, t)
       return h(
         'article',
         {
           className: 'dsi-card',
           style: { '--dsi-accent': category.color },
-          'aria-label': `${category.name || category.id}: ${note.title || note.content.slice(0, 48)}`,
+          'aria-label': `${categoryName}: ${note.title || note.content.slice(0, 48)}`,
         },
         h(
           'div',
           { className: 'dsi-card-top' },
           h(
             'span',
-            { className: 'dsi-tag', title: category.name || category.id },
+            { className: 'dsi-tag', title: categoryName },
             h('span', { className: 'dsi-dot' }),
-            h('span', { className: 'dsi-tag-label' }, category.name || category.id),
+            h('span', { className: 'dsi-tag-label' }, categoryName),
           ),
           h(
             'div',
@@ -2703,8 +3397,8 @@ window.__ModuleLoader__.load({
                     style: { '--dsi-accent': colorOf(note, paletteById) },
                     'data-active': index === activeIndex ? 'true' : 'false',
                     onClick: () => goTo(index),
-                    title: `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
-                    'aria-label': `${t('goToNote')} ${index + 1} ${t('goToNoteSuffix')}`.trim(),
+                    title: t('goToNote', { number: index + 1 }),
+                    'aria-label': t('goToNote', { number: index + 1 }),
                     'aria-current': index === activeIndex ? 'true' : undefined,
                   }),
                 ),
@@ -2801,7 +3495,7 @@ window.__ModuleLoader__.load({
               h(
                 'span',
                 { className: 'dsi-top-title-label' },
-                state === null ? t('title') : `${notes.length} ${t('noteCount')}`,
+                state === null ? t('title') : localizedCount(notes.length, t),
               ),
             ),
             h(
@@ -2861,7 +3555,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sidebarRight', 'sidebarRightTabs', 'sessions', 'workspaces', 'uiWorkspace'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'dsh-sticky-notes: locale')
+        ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'dsh-sticky-notes: locale')
         const t = ctx.locale.bind(NS)
 
         ctx.effect(() => {

@@ -207,6 +207,7 @@ test('writes a self-describing lookup index that follows note mutations', withSt
   assert.equal(row.colorId, 'urgent')
   assert.equal(row.color, '#ef4444')
   assert.equal(row.categoryName, '紧急 · P0')
+  assert.equal(row.nameKey, 'defaultUrgent')
   assert.equal(row.createdBy, 'dsh')
   assert.equal(row.updatedBy, 'user')
   assert.equal(row.excerpt.length, 180)
@@ -360,4 +361,80 @@ test('equal updatedAt timestamps keep a stable deterministic order across reload
   store.saveCategory({ id: 'note', name: '普通 · 备注' }, 'user')
   assert.deepEqual(noteIds(readState(filePath)), ['n_b', 'n_a', 'n_c'])
   assert.deepEqual(noteIds(createNoteStore({ filePath }).snapshot()), ['n_b', 'n_a', 'n_c'])
+}))
+
+test('fresh built-in categories carry semantic name keys for the UI to localize', withStore(filePath => {
+  const store = createNoteStore({ filePath })
+  const palette = store.snapshot().palette
+  assert.deepEqual(Object.fromEntries(palette.map(item => [item.id, item.nameKey])), {
+    urgent: 'defaultUrgent',
+    important: 'defaultImportant',
+    progress: 'defaultProgress',
+    done: 'defaultDone',
+    idea: 'defaultIdea',
+    note: 'defaultNote',
+  })
+  assert.deepEqual(palette.map(item => item.name), DEFAULT_PALETTE.map(item => item.name))
+  assert.equal(readState(filePath).palette.every(item => typeof item.nameKey === 'string'), true)
+}))
+
+test('legacy 0.3.x defaults migrate to name keys while renamed and custom categories stay literal', withStore(filePath => {
+  const at = '2020-01-01T00:00:00.000Z'
+  const legacyPalette = DEFAULT_PALETTE.map(item => ({
+    id: item.id,
+    name: item.name,
+    color: item.color,
+    createdAt: at,
+    updatedAt: at,
+  }))
+  legacyPalette.find(item => item.id === 'important').name = 'Work'
+  legacyPalette.find(item => item.id === 'done').name = 'Done · Confirmed'
+  legacyPalette.push({
+    id: 'cat_custom', name: '紧急 · P0', color: '#123456', createdAt: at, updatedAt: at,
+  })
+  fs.writeFileSync(filePath, JSON.stringify({ version: 1, revision: 4, updatedAt: at, palette: legacyPalette, notes: [] }, null, 2))
+
+  const store = createNoteStore({ filePath })
+  const palette = new Map(store.snapshot().palette.map(item => [item.id, item]))
+  assert.equal(palette.get('urgent').nameKey, 'defaultUrgent', 'untouched Chinese default is recognized')
+  assert.equal(palette.get('important').nameKey, undefined, 'renamed built-in stays custom')
+  assert.equal(palette.get('important').name, 'Work')
+  assert.equal(palette.get('done').nameKey, undefined, 'a non-legacy spelling is not guessed to be a default')
+  assert.equal(palette.get('done').name, 'Done · Confirmed')
+  assert.equal(palette.get('cat_custom').nameKey, undefined)
+  assert.equal(palette.get('cat_custom').name, '紧急 · P0')
+
+  const updated = store.saveCategory({ id: 'urgent', color: '#111111' }, 'user')
+  assert.equal(updated.category.nameKey, 'defaultUrgent', 'changing only the color keeps the semantic key')
+  const pinned = JSON.parse(fs.readFileSync(filePath, 'utf8')).palette.find(item => item.id === 'urgent')
+  assert.equal(pinned.nameKey, 'defaultUrgent')
+  const reloaded = new Map(createNoteStore({ filePath }).snapshot().palette.map(item => [item.id, item]))
+  assert.equal(reloaded.get('urgent').nameKey, 'defaultUrgent')
+  assert.equal(reloaded.get('important').nameKey, undefined)
+}))
+
+test('renaming a built-in category clears its name key and keeps the literal name', withStore(filePath => {
+  const store = createNoteStore({ filePath })
+  const renamed = store.saveCategory({ id: 'urgent', name: '  Fire  ' }, 'user')
+  assert.equal(renamed.category.name, 'Fire')
+  assert.equal(Object.hasOwn(renamed.category, 'nameKey'), false)
+  const persisted = JSON.parse(fs.readFileSync(filePath, 'utf8')).palette.find(item => item.id === 'urgent')
+  assert.equal(Object.hasOwn(persisted, 'nameKey'), false)
+  const reloaded = createNoteStore({ filePath }).snapshot().palette.find(item => item.id === 'urgent')
+  assert.equal(reloaded.name, 'Fire')
+  assert.equal(Object.hasOwn(reloaded, 'nameKey'), false)
+}))
+
+test('duplicate built-in ids that are re-keyed become custom and are never marked localizable', withStore(filePath => {
+  const at = '2020-01-01T00:00:00.000Z'
+  const palette = [
+    { id: 'urgent', name: '紧急 · P0', color: '#ef4444', createdAt: at, updatedAt: at },
+    { id: 'urgent', name: '紧急 · P0', color: '#dc2626', createdAt: at, updatedAt: at },
+  ]
+  fs.writeFileSync(filePath, JSON.stringify({ version: 1, revision: 0, updatedAt: at, palette, notes: [] }, null, 2))
+  const snapshot = createNoteStore({ filePath }).snapshot()
+  assert.equal(snapshot.palette.length, 2)
+  assert.equal(snapshot.palette[0].nameKey, 'defaultUrgent')
+  assert.match(snapshot.palette[1].id, /^cat_/)
+  assert.equal(Object.hasOwn(snapshot.palette[1], 'nameKey'), false)
 }))

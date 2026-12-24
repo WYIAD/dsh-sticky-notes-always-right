@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pense-bêtes du panneau de session DSH",
+    "description": "Gardez une pile colorée de pense-bêtes dans la barre latérale droite et le panneau de session : pagination, modification, suppression, envoi de brouillons vers d’autres discussions et lecture/écriture par DSH.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}

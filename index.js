@@ -13,7 +13,7 @@ const GUIDANCE = [
   'The user has a right-sidebar sticky-note board (`sticky_notes`).',
   'When they ask you to leave, add, change, remove, or read a sticky note — or when a short reminder, decision, or follow-up would genuinely help them keep track — use the `sticky_notes` tool.',
   'Call `list` first when you need category ids or existing note ids. Pick a meaningful `colorId` from the returned palette; create a category with `save_category` when the existing meanings do not fit.',
-  'Sticky notes are visible to the user in the 便签 tab of the right sidebar and persist locally. Keep them concise, and never say a note was written unless the tool succeeded.',
+  'Sticky notes are visible to the user in the notes tab of the right sidebar and persist locally. Keep them concise, and never say a note was written unless the tool succeeded.',
 ].join(' ')
 
 const TOOL_ACTIONS = [
@@ -333,7 +333,7 @@ function renderToolResult(args, value) {
     case 'add':
       return [{
         type: 'text',
-        text: `Added sticky note [${value.note.id}] "${value.note.title || '(untitled)'}" in category ${value.note.colorName}. The right-sidebar 便签 view updates automatically. Revision ${value.revision}.`,
+        text: `Added sticky note [${value.note.id}] "${value.note.title || '(untitled)'}" in category ${value.note.colorName}. The right-sidebar notes view updates automatically. Revision ${value.revision}.`,
       }]
     case 'update':
       return [{
@@ -365,8 +365,8 @@ function createStickyNotesTool(store) {
     name: 'sticky_notes',
     description: [
       'Read and write the user\'s right-sidebar sticky notes. Use this when the user asks you to add, change, delete, or read a sticky note, asks you to leave them a note/reminder, or when a short reminder or decision should stay visible beside the conversation.',
-      'Notes support multi-line text and are displayed immediately as a colored stack in the 便签 tab of the right sidebar — tell the user it is on the board after the tool succeeds.',
-      'Actions: list (categories + note previews; optional colorId filter and limit), get (full content by id), add (content required; optional title and colorId; defaults to the 普通 category), update (id plus any of title, content, colorId, pin:true to pin the note), delete (id), save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first, and the first pin records pinnedAt without being overwritten by later pins.',
+      'Notes support multi-line text and are displayed immediately as a colored stack in the notes tab of the right sidebar — tell the user it is on the board after the tool succeeds.',
+      'Actions: list (categories + note previews; optional colorId filter and limit), get (full content by id), add (content required; optional title and colorId; defaults to the standard note category), update (id plus any of title, content, colorId, pin:true to pin the note), delete (id), save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first, and the first pin records pinnedAt without being overwritten by later pins.',
       'Use colorId from the palette returned by list; create a color category with save_category if none fits the intended priority/meaning. Use list first to avoid duplicates and to get valid ids. Prefer concise note content.',
     ].join(' '),
     parameters: {
@@ -395,7 +395,7 @@ function createStickyNotesTool(store) {
         },
         name: {
           type: 'string',
-          description: 'Category name/label when saving a category. Describes what its color means, e.g. 紧急 · P0.',
+          description: 'Category name/label when saving a category. Describes what its color means, e.g. Urgent · P0.',
         },
         color: {
           type: 'string',

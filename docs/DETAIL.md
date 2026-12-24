@@ -6,11 +6,13 @@
 | --- | --- |
 | `index.js` | 宿主入口：注册 `sticky_notes` 工具、系统提示词引导、HTTP API 和同源认证栅栏 |
 | `lib/store.js` | 纯数据层：默认分类、校验、增删改查、分类管理、排序、原子写盘、损坏备份与可回查索引 |
-| `client.js` | 浏览器入口：注册右侧栏标签页和会话面板内便签区，并实现编辑、翻页与跨对话草稿分发 |
+| `client.js` | 浏览器入口：注册右侧栏标签页和会话面板内便签区，内置八种界面语言字典，并实现编辑、翻页、分类本地化显示与跨对话草稿分发 |
 | `cordis.patch.yml` | bundle patch 配置 |
-| `locale/zh.json`、`locale/en.json` | 插件元数据的中英文标题与说明 |
+| `locale/*.json` | 八种界面语言的插件标题、说明与详情文档路径 |
+| `docs/DETAIL.en.md` | 非中文界面使用的英文实现说明 |
 | `icon.svg` | 插件图标 |
 | `test/store.test.js` | 数据层 Node 测试 |
+| `test/locales.test.js` | 八语言字典键集合、占位符与元数据一致性测试 |
 
 ## 两个显示入口
 
@@ -22,6 +24,16 @@
 4. 两个入口读写同一个服务端 `store` 和同一组 HTTP API；各自的界面状态独立渲染。
 
 右侧栏是完整的原生标签页，位置与「进度树」「文件」「侧边对话」等项目并列；会话内的是原生会话面板分区，嵌在会话右上角面板中并跟随原生滚动布局，不遮挡输入框，也不是浮在整个聊天界面之上的卡片。`billion-context` 的「上下文」在主区顶部标签中；本插件没有修改它的组件，只使用会话面板公开的 `conversation.session.panel.section` 插槽。
+
+## 界面语言与内置分类本地化（0.4.0）
+
+- DSH 0.3.0-rc.5 官方内置的八种界面语言都已在 `client.js` 注册：`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru`、`pt`（巴西葡萄牙语）。`locale/` 下也有对应的八个元数据 JSON；`zh` 的详情页指向中文实现说明，其余语言显示英文 `docs/DETAIL.en.md`。
+- 八个字典都包含同样的 104 个键，`zh`/`en` 是基线；`test/locales.test.js` 会检查键集合、非空字符串、`{number}` 占位符、日期区域设置及元数据文件。
+- 相对时间改用 `Intl.RelativeTimeFormat`，数量用 `Intl.PluralRules` 选择单复数形式（例如俄语 `заметка / заметки / заметок`）；`goToNote` 使用 `{number}` 模板，避免把词序不同的语言硬拼起来。
+- 六个内置分类在 `DEFAULT_PALETTE` 中带稳定的 `nameKey`（`defaultUrgent` 等）。`categoryLabel(category, t)` 在渲染时按当前语言取显示名；`CategoryRow` 用当前显示名比较重命名，单纯切换语言或改颜色不会把默认名冻结成自定义名。转发草稿、卡片标签、颜色选择器、图例和无障碍标签都使用同一个本地化显示名。
+- 旧 0.3.x 数据迁移在 `normalizeState` 完成：只有仍使用内置 id（`urgent` 等）且 `name` 正好等于旧版默认中文名的条目，才补上 `nameKey`；用户改过名的内置分类、自定义分类以及重复 id 被重新编号的条目都保留为字面名称，永不被翻译。`saveCategory` 改 `name` 时删除 `nameKey`，只改颜色时保留。
+- 颜色选择区 `.dsn-color-choices` 改为两列等宽 CSS Grid；每个按钮都给 13px 对勾保留固定槽位（未选中时 `visibility:hidden`），因此选中不会引起换行或水平跳动。默认六类固定三行；增加自定义分类时继续按两列增加行。标签最多两行，超长时以提示文字显示完整内容。
+- `notes.json` 里的 `name` 仍是内置分类的兼容兜底文本；`index.json` 的摘要会额外带可选 `nameKey`，权威数据与接口保持兼容。
 
 ## 会话内便签栈
 
@@ -109,6 +121,7 @@ reference.release()
 
 ## 验证记录
 
+- 0.4.0：`npm run check` 通过；`npm test` 共 24 项全部通过；`npm pack --dry-run` 含 24 个预期文件（归档约 81 KB、解包约 296 KB）。在 DSH 0.3.0-rc.5 中实际安装 0.4.0，旧数据的两张便签与六个默认分类在索引中正确带出 `nameKey`。详见 [TESTING.md](TESTING.md)。
 - `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。
 - `node --test test/store.test.js` 的 15 项数据层测试全部通过，覆盖原有索引/分类/持久化行为，以及 0.3.7 新增的 7 项置顶与排序回归：编辑未置顶便签后重排、`pinnedAt` 写入与跨重启保留、置顶组优先于更新时间更晚的未置顶组、多个置顶便签组内倒序、重复置顶保留原值、无/非法 `pinnedAt` 的旧数据兼容（含非 ISO 文本与 `2024-02-30` 日历溢出）、相同时间戳的稳定确定性次序。
 - 在 DeepSeek Harness 0.3.0-rc.4 桌面端验证：

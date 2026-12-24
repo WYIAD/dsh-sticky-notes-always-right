@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Notas adhesivas del panel de sesión de DSH",
+    "description": "Mantén una colorida pila de notas adhesivas en la barra lateral derecha y el panel de sesión, con paginación, edición, eliminación, envío de borradores a otros chats y lectura/escritura desde DSH.",
+    "detail": "docs/DETAIL.en.md"
+  }
+}
