@@ -38,8 +38,11 @@ test('all eight UI dictionaries have complete, aligned, non-empty strings', () =
   const dicts = readDictionaries()
   const baseline = dicts.en
   const expectedKeys = Object.keys(baseline).sort()
-  assert.equal(expectedKeys.length, 105)
+  assert.equal(expectedKeys.length, 132)
   assert.ok(expectedKeys.includes('pin') && expectedKeys.includes('unpin'), 'pin/unpin keys exist')
+  for (const key of ['searchPlaceholder', 'sortLabel', 'dueBadge', 'overdueBadge', 'trash', 'restore', 'emptyTrash', 'errTrashLimit', 'errInvalidDue']) {
+    assert.ok(expectedKeys.includes(key), `feature key ${key} exists`)
+  }
   for (const key of DEFAULT_KEYS) assert.ok(expectedKeys.includes(key), `missing baseline key ${key}`)
   assert.equal(Object.hasOwn(baseline, 'goToNoteSuffix'), false, 'obsolete concatenation suffix removed')
   for (const locale of LOCALES) {

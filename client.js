@@ -65,9 +65,9 @@ window.__ModuleLoader__.load({
       unpin: '取消置顶',
       edit: '编辑',
       delete: '删除',
-      deleteConfirm: '删除这张便签？',
+      deleteConfirm: '移到回收站？',
       cancel: '取消',
-      confirmDelete: '确认删除',
+      confirmDelete: '移到回收站',
       titleLabel: '标题（可选）',
       titlePlaceholder: '给便签起个短标题',
       contentLabel: '内容',
@@ -118,7 +118,7 @@ window.__ModuleLoader__.load({
       errTitleLong: '标题太长了（最多 120 字）',
       errColorNotFound: '这个分类已不存在，请重新选择',
       errNoteNotFound: '这张便签已不存在，可能已被删除',
-      errCategoryInUse: '还有便签在使用这个分类，先换掉它们再删除',
+      errCategoryInUse: '还有便签正在使用这个分类（包括回收站里的便签），请先改分类或彻底删除。',
       errCategoryMin: '至少保留一个分类',
       errCategoryLimit: '分类已达上限（24 个）',
       errNoteLimit: '便签已达上限（100 张）',
@@ -135,6 +135,33 @@ window.__ModuleLoader__.load({
       defaultDone: '已完成 · 确认',
       defaultIdea: '灵感 · 稍后',
       defaultNote: '普通 · 备注',
+      searchPlaceholder: '搜索便签…',
+      searchClear: '清除搜索',
+      searchEmptyTitle: '没有找到匹配的便签',
+      searchEmptyHint: '换个关键词试试，或清空搜索回到全部便签。',
+      sortLabel: '排序方式',
+      sortUpdatedDesc: '最近更新',
+      sortUpdatedAsc: '最早更新',
+      sortCreatedDesc: '最新创建',
+      sortCreatedAsc: '最早创建',
+      sortTitleAsc: '标题 A–Z',
+      sortDueAsc: '到期最近',
+      dueInputLabel: '提醒时间（可选）',
+      dueClear: '清除提醒时间',
+      dueBadge: '到期：{when}',
+      overdueBadge: '已过期：{when}',
+      trash: '回收站',
+      trashEmptyTitle: '回收站是空的',
+      trashEmptyHint: '删除的便签会先放在这里，可以恢复或彻底删除。',
+      restore: '恢复',
+      deletedAt: '删除于 {when}',
+      deleteForever: '彻底删除',
+      deleteForeverConfirm: '彻底删除这张便签？此操作无法撤销。',
+      emptyTrash: '清空回收站',
+      emptyTrashConfirm: '清空回收站里的所有便签？此操作无法撤销。',
+      errTrashLimit: '回收站已满（最多 100 张），请先彻底删除一些便签。',
+      errTrashNoteNotFound: '回收站里找不到这张便签，可能已被恢复或彻底删除。',
+      errInvalidDue: '提醒时间无效，请重新选择。',
     }
 
     const en = {
@@ -173,9 +200,9 @@ window.__ModuleLoader__.load({
       unpin: 'Unpin',
       edit: 'Edit',
       delete: 'Delete',
-      deleteConfirm: 'Delete this note?',
+      deleteConfirm: 'Move this note to Trash?',
       cancel: 'Cancel',
-      confirmDelete: 'Delete',
+      confirmDelete: 'Move to Trash',
       titleLabel: 'Title (optional)',
       titlePlaceholder: 'Give this note a short title',
       contentLabel: 'Content',
@@ -226,7 +253,7 @@ window.__ModuleLoader__.load({
       errTitleLong: 'That title is too long (max 120 characters)',
       errColorNotFound: 'That category no longer exists. Choose another one.',
       errNoteNotFound: 'That sticky note no longer exists. It may have been deleted.',
-      errCategoryInUse: 'Notes still use this category. Reassign them first.',
+      errCategoryInUse: 'Notes still use this category (including notes in Trash). Reassign or permanently delete them first.',
       errCategoryMin: 'At least one category must remain',
       errCategoryLimit: 'Category limit reached (24)',
       errNoteLimit: 'Sticky notes are full (100)',
@@ -243,6 +270,33 @@ window.__ModuleLoader__.load({
       defaultDone: 'Done · Confirmed',
       defaultIdea: 'Idea · Later',
       defaultNote: 'Normal · Note',
+      searchPlaceholder: 'Search notes…',
+      searchClear: 'Clear search',
+      searchEmptyTitle: 'No matching notes',
+      searchEmptyHint: 'Try another keyword, or clear the search to see every note.',
+      sortLabel: 'Sort by',
+      sortUpdatedDesc: 'Recently updated',
+      sortUpdatedAsc: 'Least recently updated',
+      sortCreatedDesc: 'Newest created',
+      sortCreatedAsc: 'Oldest created',
+      sortTitleAsc: 'Title A–Z',
+      sortDueAsc: 'Due soonest',
+      dueInputLabel: 'Reminder time (optional)',
+      dueClear: 'Clear reminder time',
+      dueBadge: 'Due {when}',
+      overdueBadge: 'Overdue · {when}',
+      trash: 'Trash',
+      trashEmptyTitle: 'Trash is empty',
+      trashEmptyHint: 'Deleted notes land here first. You can restore them or delete them permanently.',
+      restore: 'Restore',
+      deletedAt: 'Deleted {when}',
+      deleteForever: 'Delete permanently',
+      deleteForeverConfirm: 'Delete this note permanently? This cannot be undone.',
+      emptyTrash: 'Empty trash',
+      emptyTrashConfirm: 'Empty all notes in the trash? This cannot be undone.',
+      errTrashLimit: 'Trash is full (max 100). Permanently delete some notes first.',
+      errTrashNoteNotFound: 'That deleted note could not be found. It may have been restored or permanently deleted.',
+      errInvalidDue: 'That reminder time is invalid. Please choose it again.',
     }
 
     const ja = {
@@ -281,9 +335,9 @@ window.__ModuleLoader__.load({
       "unpin": "ピン留めを解除",
       "edit": "編集",
       "delete": "削除",
-      "deleteConfirm": "この付箋を削除しますか？",
+      "deleteConfirm": "この付箋をゴミ箱へ移動しますか？",
       "cancel": "キャンセル",
-      "confirmDelete": "削除する",
+      "confirmDelete": "ゴミ箱へ移動",
       "titleLabel": "タイトル（任意）",
       "titlePlaceholder": "付箋に短いタイトルを付ける",
       "contentLabel": "内容",
@@ -334,7 +388,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "タイトルが長すぎます（最大 120 文字）",
       "errColorNotFound": "このカテゴリはもうありません。選び直してください",
       "errNoteNotFound": "この付箋はもうありません。削除された可能性があります",
-      "errCategoryInUse": "このカテゴリはまだ付箋で使われています。先に別のカテゴリへ移してください",
+      "errCategoryInUse": "このカテゴリは付箋で使用中です（ゴミ箱内を含む）。先に付け替えるか完全に削除してください。",
       "errCategoryMin": "カテゴリは最低 1 つ必要です",
       "errCategoryLimit": "カテゴリの上限（24 件）に達しました",
       "errNoteLimit": "付箋がいっぱいです（最大 100 件）",
@@ -350,7 +404,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "進行中 · 情報",
       "defaultDone": "完了 · 確認済み",
       "defaultIdea": "アイデア · あとで",
-      "defaultNote": "通常 · メモ"
+      "defaultNote": "通常 · メモ",
+      "searchPlaceholder": "付箋を検索…",
+      "searchClear": "検索をクリア",
+      "searchEmptyTitle": "一致する付箋はありません",
+      "searchEmptyHint": "別のキーワードを試すか、検索をクリアしてすべての付箋を表示してください。",
+      "sortLabel": "並び替え",
+      "sortUpdatedDesc": "最近更新した順",
+      "sortUpdatedAsc": "更新が古い順",
+      "sortCreatedDesc": "新規作成順",
+      "sortCreatedAsc": "作成が古い順",
+      "sortTitleAsc": "タイトル A–Z",
+      "sortDueAsc": "期限が近い順",
+      "dueInputLabel": "リマインダー日時（任意）",
+      "dueClear": "リマインダーをクリア",
+      "dueBadge": "期限：{when}",
+      "overdueBadge": "期限切れ：{when}",
+      "trash": "ゴミ箱",
+      "trashEmptyTitle": "ゴミ箱は空です",
+      "trashEmptyHint": "削除した付箋はまずここに入ります。復元するか完全に削除できます。",
+      "restore": "復元",
+      "deletedAt": "{when} に削除",
+      "deleteForever": "完全に削除",
+      "deleteForeverConfirm": "この付箋を完全に削除しますか？この操作は元に戻せません。",
+      "emptyTrash": "ゴミ箱を空にする",
+      "emptyTrashConfirm": "ゴミ箱内のすべての付箋を削除しますか？この操作は元に戻せません。",
+      "errTrashLimit": "ゴミ箱がいっぱいです（最大 100 件）。先にいくつか完全に削除してください。",
+      "errTrashNoteNotFound": "削除済みの付箋が見つかりません。復元または完全削除された可能性があります。",
+      "errInvalidDue": "リマインダー日時が正しくありません。選び直してください。",
     }
 
     const es = {
@@ -389,9 +470,9 @@ window.__ModuleLoader__.load({
       "unpin": "Desfijar",
       "edit": "Editar",
       "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar esta nota?",
+      "deleteConfirm": "¿Mover esta nota a la papelera?",
       "cancel": "Cancelar",
-      "confirmDelete": "Eliminar",
+      "confirmDelete": "Mover a papelera",
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Pon un título breve a esta nota",
       "contentLabel": "Contenido",
@@ -442,7 +523,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "El título es demasiado largo (máximo 120 caracteres)",
       "errColorNotFound": "Esa categoría ya no existe. Elige otra.",
       "errNoteNotFound": "Esa nota adhesiva ya no existe. Puede que se haya eliminado.",
-      "errCategoryInUse": "Aún hay notas que usan esta categoría. Reasígnalas primero.",
+      "errCategoryInUse": "Algunas notas siguen usando esta categoría (también en la papelera). Cámbialas o bórralas definitivamente primero.",
       "errCategoryMin": "Debe quedar al menos una categoría",
       "errCategoryLimit": "Límite de categorías alcanzado (24)",
       "errNoteLimit": "Las notas adhesivas están llenas (100)",
@@ -458,7 +539,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "En curso · Info",
       "defaultDone": "Hecho · Confirmado",
       "defaultIdea": "Idea · Más tarde",
-      "defaultNote": "Normal · Nota"
+      "defaultNote": "Normal · Nota",
+      "searchPlaceholder": "Buscar notas…",
+      "searchClear": "Borrar búsqueda",
+      "searchEmptyTitle": "No hay notas que coincidan",
+      "searchEmptyHint": "Prueba con otra palabra o borra la búsqueda para ver todas las notas.",
+      "sortLabel": "Ordenar por",
+      "sortUpdatedDesc": "Actualizadas recientemente",
+      "sortUpdatedAsc": "Actualizadas hace más tiempo",
+      "sortCreatedDesc": "Creadas más recientes",
+      "sortCreatedAsc": "Creadas primero",
+      "sortTitleAsc": "Título A–Z",
+      "sortDueAsc": "Vencimiento más próximo",
+      "dueInputLabel": "Recordatorio (opcional)",
+      "dueClear": "Quitar recordatorio",
+      "dueBadge": "Vence: {when}",
+      "overdueBadge": "Vencida: {when}",
+      "trash": "Papelera",
+      "trashEmptyTitle": "La papelera está vacía",
+      "trashEmptyHint": "Las notas eliminadas llegan aquí primero. Puedes restaurarlas o borrarlas definitivamente.",
+      "restore": "Restaurar",
+      "deletedAt": "Eliminada el {when}",
+      "deleteForever": "Borrar definitivamente",
+      "deleteForeverConfirm": "¿Borrar esta nota definitivamente? No se puede deshacer.",
+      "emptyTrash": "Vaciar papelera",
+      "emptyTrashConfirm": "¿Vaciar todas las notas de la papelera? No se puede deshacer.",
+      "errTrashLimit": "La papelera está llena (máx. 100). Borra definitivamente algunas notas primero.",
+      "errTrashNoteNotFound": "No se encontró esa nota eliminada. Puede que se haya restaurado o borrado definitivamente.",
+      "errInvalidDue": "La fecha de recordatorio no es válida. Vuelve a elegirla.",
     }
 
     const fr = {
@@ -497,9 +605,9 @@ window.__ModuleLoader__.load({
       "unpin": "Désépingler",
       "edit": "Modifier",
       "delete": "Supprimer",
-      "deleteConfirm": "Supprimer cette note ?",
+      "deleteConfirm": "Mettre cette note à la corbeille ?",
       "cancel": "Annuler",
-      "confirmDelete": "Supprimer",
+      "confirmDelete": "Mettre à la corbeille",
       "titleLabel": "Titre (facultatif)",
       "titlePlaceholder": "Donnez un titre court à cette note",
       "contentLabel": "Contenu",
@@ -550,7 +658,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "Le titre est trop long (120 caractères maximum)",
       "errColorNotFound": "Cette catégorie n’existe plus. Choisissez-en une autre.",
       "errNoteNotFound": "Ce pense-bête n’existe plus. Il a peut-être été supprimé.",
-      "errCategoryInUse": "Des notes utilisent encore cette catégorie. Réaffectez-les d’abord.",
+      "errCategoryInUse": "Des notes utilisent encore cette catégorie (y compris dans la corbeille). Changez-les de catégorie ou supprimez-les définitivement d’abord.",
       "errCategoryMin": "Au moins une catégorie doit rester",
       "errCategoryLimit": "Limite de catégories atteinte (24)",
       "errNoteLimit": "Les pense-bêtes sont pleins (100)",
@@ -566,7 +674,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "En cours · Info",
       "defaultDone": "Terminé · Confirmé",
       "defaultIdea": "Idée · Plus tard",
-      "defaultNote": "Normal · Remarque"
+      "defaultNote": "Normal · Remarque",
+      "searchPlaceholder": "Rechercher des notes…",
+      "searchClear": "Effacer la recherche",
+      "searchEmptyTitle": "Aucune note correspondante",
+      "searchEmptyHint": "Essayez un autre mot-clé ou effacez la recherche pour afficher toutes les notes.",
+      "sortLabel": "Trier par",
+      "sortUpdatedDesc": "Modifiées récemment",
+      "sortUpdatedAsc": "Modifiées il y a longtemps",
+      "sortCreatedDesc": "Créées récemment",
+      "sortCreatedAsc": "Créées en premier",
+      "sortTitleAsc": "Titre A–Z",
+      "sortDueAsc": "Échéance la plus proche",
+      "dueInputLabel": "Rappel (facultatif)",
+      "dueClear": "Effacer le rappel",
+      "dueBadge": "Échéance : {when}",
+      "overdueBadge": "En retard : {when}",
+      "trash": "Corbeille",
+      "trashEmptyTitle": "La corbeille est vide",
+      "trashEmptyHint": "Les notes supprimées arrivent d’abord ici. Vous pouvez les restaurer ou les supprimer définitivement.",
+      "restore": "Restaurer",
+      "deletedAt": "Supprimée le {when}",
+      "deleteForever": "Supprimer définitivement",
+      "deleteForeverConfirm": "Supprimer définitivement cette note ? Cette action est irréversible.",
+      "emptyTrash": "Vider la corbeille",
+      "emptyTrashConfirm": "Vider toutes les notes de la corbeille ? Cette action est irréversible.",
+      "errTrashLimit": "La corbeille est pleine (max 100). Supprimez définitivement quelques notes d’abord.",
+      "errTrashNoteNotFound": "Cette note supprimée est introuvable. Elle a peut-être été restaurée ou supprimée définitivement.",
+      "errInvalidDue": "La date du rappel est invalide. Veuillez la choisir à nouveau.",
     }
 
     const de = {
@@ -605,9 +740,9 @@ window.__ModuleLoader__.load({
       "unpin": "Anheftung lösen",
       "edit": "Bearbeiten",
       "delete": "Löschen",
-      "deleteConfirm": "Diese Notiz löschen?",
+      "deleteConfirm": "Diese Notiz in den Papierkorb verschieben?",
       "cancel": "Abbrechen",
-      "confirmDelete": "Löschen",
+      "confirmDelete": "In Papierkorb",
       "titleLabel": "Titel (optional)",
       "titlePlaceholder": "Kurzer Titel für diese Notiz",
       "contentLabel": "Inhalt",
@@ -658,7 +793,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "Der Titel ist zu lang (max. 120 Zeichen)",
       "errColorNotFound": "Diese Kategorie existiert nicht mehr. Wähle eine andere.",
       "errNoteNotFound": "Diese Haftnotiz existiert nicht mehr. Sie wurde möglicherweise gelöscht.",
-      "errCategoryInUse": "Notizen verwenden diese Kategorie noch. Ordne sie zuerst neu zu.",
+      "errCategoryInUse": "Einige Notizen nutzen diese Kategorie noch (auch im Papierkorb). Ändere sie oder lösche sie zuerst endgültig.",
       "errCategoryMin": "Mindestens eine Kategorie muss bleiben",
       "errCategoryLimit": "Kategorienlimit erreicht (24)",
       "errNoteLimit": "Die Haftnotizen sind voll (100)",
@@ -674,7 +809,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "In Arbeit · Info",
       "defaultDone": "Erledigt · Bestätigt",
       "defaultIdea": "Idee · Später",
-      "defaultNote": "Normal · Notiz"
+      "defaultNote": "Normal · Notiz",
+      "searchPlaceholder": "Notizen durchsuchen…",
+      "searchClear": "Suche löschen",
+      "searchEmptyTitle": "Keine passenden Notizen",
+      "searchEmptyHint": "Versuche es mit einem anderen Suchbegriff oder lösche die Suche, um alle Notizen zu sehen.",
+      "sortLabel": "Sortieren nach",
+      "sortUpdatedDesc": "Zuletzt bearbeitet",
+      "sortUpdatedAsc": "Am längsten nicht bearbeitet",
+      "sortCreatedDesc": "Neueste zuerst",
+      "sortCreatedAsc": "Älteste zuerst",
+      "sortTitleAsc": "Titel A–Z",
+      "sortDueAsc": "Nächste Fälligkeit",
+      "dueInputLabel": "Erinnerungszeit (optional)",
+      "dueClear": "Erinnerungszeit löschen",
+      "dueBadge": "Fällig: {when}",
+      "overdueBadge": "Überfällig: {when}",
+      "trash": "Papierkorb",
+      "trashEmptyTitle": "Der Papierkorb ist leer",
+      "trashEmptyHint": "Gelöschte Notizen landen zuerst hier. Du kannst sie wiederherstellen oder endgültig löschen.",
+      "restore": "Wiederherstellen",
+      "deletedAt": "Gelöscht: {when}",
+      "deleteForever": "Endgültig löschen",
+      "deleteForeverConfirm": "Diese Notiz endgültig löschen? Das kann nicht rückgängig gemacht werden.",
+      "emptyTrash": "Papierkorb leeren",
+      "emptyTrashConfirm": "Alle Notizen im Papierkorb endgültig löschen? Das kann nicht rückgängig gemacht werden.",
+      "errTrashLimit": "Der Papierkorb ist voll (max. 100). Lösche zuerst einige Notizen endgültig.",
+      "errTrashNoteNotFound": "Diese gelöschte Notiz wurde nicht gefunden. Sie wurde möglicherweise wiederhergestellt oder endgültig gelöscht.",
+      "errInvalidDue": "Die Erinnerungszeit ist ungültig. Bitte wähle sie erneut.",
     }
 
     const ru = {
@@ -713,9 +875,9 @@ window.__ModuleLoader__.load({
       "unpin": "Открепить",
       "edit": "Изменить",
       "delete": "Удалить",
-      "deleteConfirm": "Удалить этот стикер?",
+      "deleteConfirm": "Переместить заметку в корзину?",
       "cancel": "Отмена",
-      "confirmDelete": "Удалить",
+      "confirmDelete": "В корзину",
       "titleLabel": "Заголовок (необязательно)",
       "titlePlaceholder": "Дайте стикеру короткий заголовок",
       "contentLabel": "Текст",
@@ -766,7 +928,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "Слишком длинный заголовок (не более 120 символов)",
       "errColorNotFound": "Этой категории больше нет. Выберите другую.",
       "errNoteNotFound": "Этого стикера больше нет. Возможно, он был удалён.",
-      "errCategoryInUse": "В этой категории ещё есть стикеры. Сначала перенесите их.",
+      "errCategoryInUse": "Эта категория всё ещё используется заметками (в том числе в корзине). Сначала переназначьте или удалите их навсегда.",
       "errCategoryMin": "Должна остаться хотя бы одна категория",
       "errCategoryLimit": "Достигнут лимит категорий (24)",
       "errNoteLimit": "Стикеры заполнены (100)",
@@ -782,7 +944,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "В работе · Инфо",
       "defaultDone": "Готово · Подтверждено",
       "defaultIdea": "Идея · Позже",
-      "defaultNote": "Обычная · Заметка"
+      "defaultNote": "Обычная · Заметка",
+      "searchPlaceholder": "Поиск заметок…",
+      "searchClear": "Очистить поиск",
+      "searchEmptyTitle": "Подходящих заметок нет",
+      "searchEmptyHint": "Попробуйте другое слово или очистите поиск, чтобы увидеть все заметки.",
+      "sortLabel": "Сортировка",
+      "sortUpdatedDesc": "Недавно обновлённые",
+      "sortUpdatedAsc": "Давно не обновлявшиеся",
+      "sortCreatedDesc": "Сначала новые",
+      "sortCreatedAsc": "Сначала старые",
+      "sortTitleAsc": "Название A–Z",
+      "sortDueAsc": "Ближайший срок",
+      "dueInputLabel": "Время напоминания (необязательно)",
+      "dueClear": "Убрать напоминание",
+      "dueBadge": "Срок: {when}",
+      "overdueBadge": "Просрочено: {when}",
+      "trash": "Корзина",
+      "trashEmptyTitle": "Корзина пуста",
+      "trashEmptyHint": "Удалённые заметки сначала попадают сюда. Их можно восстановить или удалить навсегда.",
+      "restore": "Восстановить",
+      "deletedAt": "Удалено: {when}",
+      "deleteForever": "Удалить навсегда",
+      "deleteForeverConfirm": "Удалить эту заметку навсегда? Это действие нельзя отменить.",
+      "emptyTrash": "Очистить корзину",
+      "emptyTrashConfirm": "Удалить все заметки из корзины? Это действие нельзя отменить.",
+      "errTrashLimit": "Корзина заполнена (максимум 100). Сначала удалите несколько заметок навсегда.",
+      "errTrashNoteNotFound": "Удалённая заметка не найдена. Возможно, она уже восстановлена или удалена навсегда.",
+      "errInvalidDue": "Неверное время напоминания. Выберите его ещё раз.",
     }
 
     const pt = {
@@ -821,9 +1010,9 @@ window.__ModuleLoader__.load({
       "unpin": "Desafixar",
       "edit": "Editar",
       "delete": "Excluir",
-      "deleteConfirm": "Excluir esta nota?",
+      "deleteConfirm": "Mover esta nota para a lixeira?",
       "cancel": "Cancelar",
-      "confirmDelete": "Excluir",
+      "confirmDelete": "Mover para lixeira",
       "titleLabel": "Título (opcional)",
       "titlePlaceholder": "Dê um título curto a esta nota",
       "contentLabel": "Conteúdo",
@@ -874,7 +1063,7 @@ window.__ModuleLoader__.load({
       "errTitleLong": "O título é longo demais (máximo de 120 caracteres)",
       "errColorNotFound": "Essa categoria não existe mais. Escolha outra.",
       "errNoteNotFound": "Essa nota adesiva não existe mais. Ela pode ter sido excluída.",
-      "errCategoryInUse": "Ainda há notas usando esta categoria. Mude-as de categoria primeiro.",
+      "errCategoryInUse": "Ainda há notas usando esta categoria (incluindo na lixeira). Reatribua-as ou exclua-as definitivamente primeiro.",
       "errCategoryMin": "Pelo menos uma categoria deve permanecer",
       "errCategoryLimit": "Limite de categorias atingido (24)",
       "errNoteLimit": "As notas adesivas estão cheias (100)",
@@ -890,7 +1079,34 @@ window.__ModuleLoader__.load({
       "defaultProgress": "Em andamento · Info",
       "defaultDone": "Concluído · Confirmado",
       "defaultIdea": "Ideia · Depois",
-      "defaultNote": "Normal · Nota"
+      "defaultNote": "Normal · Nota",
+      "searchPlaceholder": "Pesquisar notas…",
+      "searchClear": "Limpar pesquisa",
+      "searchEmptyTitle": "Nenhuma nota encontrada",
+      "searchEmptyHint": "Tente outra palavra-chave ou limpe a pesquisa para ver todas as notas.",
+      "sortLabel": "Ordenar por",
+      "sortUpdatedDesc": "Atualizadas recentemente",
+      "sortUpdatedAsc": "Atualizadas há mais tempo",
+      "sortCreatedDesc": "Criadas recentemente",
+      "sortCreatedAsc": "Criadas primeiro",
+      "sortTitleAsc": "Título A–Z",
+      "sortDueAsc": "Prazo mais próximo",
+      "dueInputLabel": "Horário do lembrete (opcional)",
+      "dueClear": "Limpar lembrete",
+      "dueBadge": "Prazo: {when}",
+      "overdueBadge": "Atrasada: {when}",
+      "trash": "Lixeira",
+      "trashEmptyTitle": "A lixeira está vazia",
+      "trashEmptyHint": "As notas excluídas chegam aqui primeiro. Você pode restaurá-las ou excluí-las definitivamente.",
+      "restore": "Restaurar",
+      "deletedAt": "Excluída em {when}",
+      "deleteForever": "Excluir definitivamente",
+      "deleteForeverConfirm": "Excluir esta nota definitivamente? Não é possível desfazer.",
+      "emptyTrash": "Esvaziar lixeira",
+      "emptyTrashConfirm": "Excluir todas as notas da lixeira? Não é possível desfazer.",
+      "errTrashLimit": "A lixeira está cheia (máx. 100). Exclua definitivamente algumas notas primeiro.",
+      "errTrashNoteNotFound": "Essa nota excluída não foi encontrada. Talvez tenha sido restaurada ou excluída definitivamente.",
+      "errInvalidDue": "O horário do lembrete é inválido. Escolha novamente.",
     }
 
     const ICONS = {
@@ -919,6 +1135,18 @@ window.__ModuleLoader__.load({
       ],
       pin: [['path', { d: 'M12 20V5M6 11l6-6 6 6' }]],
       unpin: [['path', { d: 'M12 4v15M6 13l6 6 6-6' }]],
+      sort: [
+        ['path', { d: 'M4 7h10M4 12h7M4 17h4' }],
+        ['path', { d: 'M17 5v14M14 8l3-3 3 3M14 16l3 3 3-3' }],
+      ],
+      clock: [
+        ['circle', { cx: '12', cy: '12', r: '8.5' }],
+        ['path', { d: 'M12 7.2v5l3.2 2' }],
+      ],
+      restore: [
+        ['path', { d: 'M4 12a8 8 0 1 0 2.5-5.8' }],
+        ['path', { d: 'M4 4.5V9h4.5' }],
+      ],
       user: [
         ['circle', { cx: '12', cy: '8', r: '3.5' }],
         ['path', { d: 'M5 20c.6-3.7 3.3-5.8 7-5.8s6.4 2.1 7 5.8' }],
@@ -965,6 +1193,9 @@ window.__ModuleLoader__.load({
       CATEGORY_MIN: 'errCategoryMin',
       CATEGORY_LIMIT: 'errCategoryLimit',
       NOTE_LIMIT: 'errNoteLimit',
+      TRASH_LIMIT: 'errTrashLimit',
+      TRASH_NOTE_NOT_FOUND: 'errTrashNoteNotFound',
+      INVALID_DUE_AT: 'errInvalidDue',
       CATEGORY_NAME_EMPTY: 'errCategoryNameEmpty',
       CATEGORY_NAME_TOO_LONG: 'errCategoryNameLong',
       INVALID_COLOR: 'errInvalidColor',
@@ -1094,6 +1325,125 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function formatDateTime(iso, t) {
+      const date = new Date(iso)
+      if (!Number.isFinite(date.getTime())) return ''
+      try {
+        return date.toLocaleString(t('dateLocale') || 'zh-CN', {
+          year: 'numeric',
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
+      } catch {
+        return date.toLocaleString()
+      }
+    }
+
+    function toDateTimeLocal(iso) {
+      if (typeof iso !== 'string' || iso === '') return ''
+      const date = new Date(iso)
+      if (!Number.isFinite(date.getTime())) return ''
+      const pad = value => String(value).padStart(2, '0')
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+    }
+
+    function fromDateTimeLocal(value) {
+      if (typeof value !== 'string' || value.trim() === '') return null
+      const date = new Date(value)
+      return Number.isFinite(date.getTime()) ? date.toISOString() : undefined
+    }
+
+    function dueInfo(note, t, now = Date.now()) {
+      if (!note || typeof note.dueAt !== 'string') return null
+      const parsed = Date.parse(note.dueAt)
+      if (!Number.isFinite(parsed)) return null
+      const overdue = parsed < now
+      const when = formatDateTime(note.dueAt, t)
+      return { overdue, text: t(overdue ? 'overdueBadge' : 'dueBadge', { when }) }
+    }
+
+    function useNow(intervalMs = 30000) {
+      const [now, setNow] = useState(() => Date.now())
+      useEffect(() => {
+        const timer = setInterval(() => setNow(Date.now()), intervalMs)
+        return () => clearInterval(timer)
+      }, [intervalMs])
+      return now
+    }
+
+    const SORT_MODES = ['updated_desc', 'updated_asc', 'created_desc', 'created_asc', 'title_asc', 'due_asc']
+    const SORT_MODE_KEYS = {
+      updated_desc: 'sortUpdatedDesc',
+      updated_asc: 'sortUpdatedAsc',
+      created_desc: 'sortCreatedDesc',
+      created_asc: 'sortCreatedAsc',
+      title_asc: 'sortTitleAsc',
+      due_asc: 'sortDueAsc',
+    }
+
+    function selectVisibleNotes(notes, query, sortMode, paletteById, t) {
+      const needle = String(query || '').trim().toLocaleLowerCase()
+      const mode = SORT_MODES.includes(sortMode) ? sortMode : 'updated_desc'
+      const matched = (notes || []).filter(note => {
+        if (needle === '') return true
+        const category = categoryOf(note, paletteById)
+        return [
+          note.title || '',
+          note.content || '',
+          note.colorId || '',
+          categoryLabel(category, t),
+          category?.name || '',
+        ].some(value => String(value).toLocaleLowerCase().includes(needle))
+      })
+      const locale = t('dateLocale') || undefined
+      const time = note => Date.parse(note.updatedAt)
+      const compareTitle = (a, b) => {
+        const aTitle = String(a.title || '').trim()
+        const bTitle = String(b.title || '').trim()
+        if (aTitle === '' || bTitle === '') {
+          if (aTitle === bTitle) return 0
+          return aTitle === '' ? 1 : -1
+        }
+        return aTitle.localeCompare(bTitle, locale, { numeric: true, sensitivity: 'base' })
+      }
+      const compare = (a, b) => {
+        const aPinned = typeof a.pinnedAt === 'string'
+        const bPinned = typeof b.pinnedAt === 'string'
+        if (aPinned !== bPinned) return aPinned ? -1 : 1
+        let delta = 0
+        if (mode === 'title_asc') {
+          delta = compareTitle(a, b)
+        } else if (mode === 'due_asc') {
+          const aTime = typeof a.dueAt === 'string' ? Date.parse(a.dueAt) : NaN
+          const bTime = typeof b.dueAt === 'string' ? Date.parse(b.dueAt) : NaN
+          const aHas = Number.isFinite(aTime)
+          const bHas = Number.isFinite(bTime)
+          if (aHas !== bHas) delta = aHas ? -1 : 1
+          else if (aHas && aTime !== bTime) delta = aTime - bTime
+        } else {
+          const field = mode.startsWith('created') ? 'createdAt' : 'updatedAt'
+          const aTime = Date.parse(a[field])
+          const bTime = Date.parse(b[field])
+          if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) {
+            delta = mode.endsWith('_asc') ? aTime - bTime : bTime - aTime
+          }
+        }
+        if (delta !== 0) return delta
+        const aUpdated = time(a)
+        const bUpdated = time(b)
+        if (Number.isFinite(aUpdated) && Number.isFinite(bUpdated) && aUpdated !== bUpdated) {
+          return bUpdated - aUpdated
+        }
+        return 0
+      }
+      return matched
+        .map((note, index) => ({ note, index }))
+        .sort((a, b) => compare(a.note, b.note) || a.index - b.index)
+        .map(entry => entry.note)
+    }
+
     function colorOf(note, paletteById) {
       const category = paletteById.get(note.colorId)
       return category?.color || '#64748b'
@@ -1168,8 +1518,8 @@ window.__ModuleLoader__.load({
 .dsn-title{margin:0;font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.01em;color:var(--dsn-text)}
 .dsn-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:999px;padding:0 7px;font-size:11px;font-weight:700;color:var(--dsn-text-2);background:var(--dsn-hover);border:1px solid var(--dsn-border);font-variant-numeric:tabular-nums;flex:none}
 .dsn-subtitle{margin:7px 0 0;color:var(--dsn-text-2);font-size:12px;line-height:1.55}
-.dsn-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;flex-wrap:wrap}
-.dsn-btn{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 13px;margin:0;font-size:12px;font-weight:600;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;background:transparent;color:var(--dsn-text);transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s,filter .15s}
+.dsn-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap}
+.dsn-btn{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 13px;margin:0;font-size:12px;font-weight:600;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;cursor:pointer;white-space:nowrap;background:transparent;color:var(--dsn-text);transition:transform .12s ease,background .15s,border-color .15s,box-shadow .15s,filter .15s}
 .dsn-btn:active:not(:disabled){transform:translateY(1px)}
 .dsn-btn:disabled{opacity:.48;cursor:not-allowed}
 .dsn-btn-primary{color:#fff;background:linear-gradient(135deg,#f59e0b,#ea580c);box-shadow:0 7px 14px -7px rgba(234,88,12,.58)}
@@ -1419,6 +1769,41 @@ window.__ModuleLoader__.load({
 .dsn-share-target-go{flex:none;display:inline-flex;align-items:center;color:var(--dsn-text-3);font-size:10px;white-space:nowrap}
 .dsn-share-empty{margin:auto;padding:20px 12px;text-align:center;color:var(--dsn-text-3);font-size:11px}
 .dsn-share-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 18px 14px;border-top:1px solid var(--dsn-border);color:var(--dsn-text-3);font-size:10px;line-height:1.5}
+.dsn-action-count{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--dsn-accent,#64748b) 17%,var(--dsn-hover));color:var(--dsn-text);font-size:10px;font-weight:700;line-height:16px;font-variant-numeric:tabular-nums}
+.dsn-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.dsn-search{position:relative;display:flex;align-items:center;gap:7px;flex:1 1 170px;min-width:0;height:36px;padding:0 9px;border-radius:11px;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 78%,transparent);color:var(--dsn-text-3);transition:border-color .15s,box-shadow .15s,background .15s}
+.dsn-search:focus-within{border-color:color-mix(in srgb,var(--dsn-accent,#f59e0b) 50%,var(--dsn-border));background:var(--dsn-card);box-shadow:0 0 0 3px color-mix(in srgb,var(--dsn-accent,#f59e0b) 12%,transparent)}
+.dsn-search-input{appearance:none;flex:1 1 auto;min-width:0;width:100%;height:100%;border:0;outline:none;background:transparent;color:var(--dsn-text);font-size:12px;line-height:16px;padding:0;margin:0}
+.dsn-search-input::placeholder{color:var(--dsn-text-3);opacity:.82}
+.dsn-search-input::-webkit-search-cancel-button,.dsn-search-input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.dsn-search-clear{appearance:none;border:0;background:transparent;color:var(--dsn-text-3);display:inline-flex;align-items:center;justify-content:center;flex:none;width:23px;height:23px;padding:0;margin:0;border-radius:7px;cursor:pointer}
+.dsn-search-clear:hover{background:var(--dsn-hover);color:var(--dsn-text)}
+.dsn-sort{display:flex;align-items:center;gap:5px;flex:0 1 auto;min-width:0;max-width:100%;height:36px;padding:0 7px 0 9px;border-radius:11px;border:1px solid var(--dsn-border);background:color-mix(in srgb,var(--dsn-card) 78%,transparent);color:var(--dsn-text-2)}
+.dsn-sort-select{appearance:none;border:0;outline:none;background:transparent;color:var(--dsn-text);font-size:11px;font-weight:600;line-height:16px;height:100%;max-width:180px;min-width:0;width:auto;padding:0 2px;margin:0;cursor:pointer}
+.dsn-sort-select:focus-visible{outline:2px solid var(--dsw-alias-link,#2563eb);outline-offset:2px;border-radius:5px}
+.dsn-due{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;max-width:100%;margin-top:10px;padding:3px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsn-accent,#f59e0b) 26%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-accent,#f59e0b) 9%,var(--dsn-card));color:var(--dsn-text-2);font-size:11px;font-weight:600;line-height:16px;overflow-wrap:anywhere}
+.dsn-due[data-overdue="true"]{color:var(--dsn-danger);border-color:color-mix(in srgb,var(--dsn-danger) 34%,var(--dsn-border));background:color-mix(in srgb,var(--dsn-danger) 9%,var(--dsn-card))}
+.dsi-due{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;max-width:100%;margin-top:7px;padding:2px 7px;border-radius:999px;border:1px solid color-mix(in srgb,var(--dsi-accent,#f59e0b) 25%,var(--dsi-border));background:color-mix(in srgb,var(--dsi-accent,#f59e0b) 8%,var(--dsi-card));color:var(--dsi-text-2);font-size:10px;font-weight:600;line-height:15px;overflow-wrap:anywhere}
+.dsi-due[data-overdue="true"]{color:var(--dsi-danger);border-color:color-mix(in srgb,var(--dsi-danger) 34%,var(--dsi-border));background:color-mix(in srgb,var(--dsi-danger) 9%,var(--dsi-card))}
+.dsn-due-input-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.dsn-due-input{flex:1 1 185px;width:auto;min-width:0;height:38px;color-scheme:light dark;padding:8px 10px;font-size:12px}
+.dsn-due-clear{flex:0 0 auto;padding:7px 10px;font-size:11px}
+.dsn-trash{margin-top:16px;min-width:0}
+.dsn-trash-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dsn-trash-title{display:inline-flex;align-items:center;gap:6px;color:var(--dsn-text-2);font-size:12px;font-weight:600;line-height:18px}
+.dsn-trash-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--dsn-danger) 7%,var(--dsn-card));border:1px solid color-mix(in srgb,var(--dsn-danger) 25%,var(--dsn-border));color:var(--dsn-danger);font-size:12px;font-weight:600;line-height:18px}
+.dsn-trash-list{display:flex;flex-direction:column;gap:12px}
+.dsn-trash-item{--dsn-accent:#f59e0b;min-width:0;border-radius:16px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:4px;background-color:var(--dsn-card);background-image:linear-gradient(155deg,color-mix(in srgb,var(--dsn-accent) 10%,var(--dsn-card)),color-mix(in srgb,var(--dsn-accent) 3%,var(--dsn-card)));border:1px solid color-mix(in srgb,var(--dsn-accent) 24%,var(--dsn-border));box-shadow:0 10px 22px -18px rgba(15,23,42,.24)}
+.dsn-trash-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap}
+.dsn-trash-deleted{display:inline-flex;align-items:center;gap:4px;color:var(--dsn-text-3);font-size:10px;line-height:16px;overflow-wrap:anywhere}
+.dsn-trash-item-title{margin:6px 0 0;font-size:15px;font-weight:700;line-height:1.45;color:var(--dsn-text);overflow-wrap:anywhere}
+.dsn-trash-item-content{margin:3px 0 8px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dsn-text);max-height:130px;overflow:auto}
+.dsn-trash-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin-top:6px}
+.dsn-trash-item .dsn-confirm{margin-top:6px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--dsn-accent) 24%,var(--dsn-border))}
+.dsn-trash-item .dsn-btn{flex:0 0 auto}
+.dsn-empty-trash{min-height:280px;border-color:color-mix(in srgb,var(--dsn-danger) 24%,var(--dsn-border));background-image:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--dsn-danger) 8%,transparent),transparent 60%)}
+.dsn-empty-trash .dsn-empty-icon{color:var(--dsn-text-2);background:var(--dsn-hover);border-color:var(--dsn-border);box-shadow:none;transform:none}
+.dsn-empty-search{min-height:260px}
 @media (max-width:560px){.dsn-share-overlay{padding:12px}.dsn-share-modal{border-radius:16px}}
 @media (prefers-reduced-motion:reduce){
   .dsi-card,.dsn-share-modal,.dsn-share-target,.dsi-nav,.dsi-page-dot,.dsi-btn{animation:none!important;transition:none!important}
@@ -1451,6 +1836,8 @@ window.__ModuleLoader__.load({
     }) {
       const accentStyle = { '--dsn-accent': category.color }
       const categoryName = categoryLabel(category, t)
+      const now = useNow()
+      const due = dueInfo(note, t, now)
       return h(
         'article',
         {
@@ -1479,6 +1866,14 @@ window.__ModuleLoader__.load({
             h('span', { className: 'dsn-time', title: fullTime(note.updatedAt, t) }, relativeTime(note.updatedAt, t)),
           ),
         ),
+        due
+          ? h(
+              'div',
+              { className: 'dsn-due', 'data-overdue': due.overdue ? 'true' : 'false' },
+              h(Icon, { name: 'clock', size: 13 }),
+              h('span', null, due.text),
+            )
+          : null,
         note.title ? h('h3', { className: 'dsn-note-title' }, note.title) : null,
         h('div', { className: 'dsn-note-content' }, note.content),
         h(
@@ -1593,6 +1988,11 @@ window.__ModuleLoader__.load({
       t,
       busy,
       confirmDeleteId,
+      totalNotes,
+      query,
+      sortMode,
+      onQueryChange,
+      onSortChange,
       onPrev,
       onNext,
       onGoTo,
@@ -1604,7 +2004,56 @@ window.__ModuleLoader__.load({
       onCancelDelete,
       onConfirmDelete,
     }) {
-      if (notes.length === 0) {
+      const toolbar = h(
+        'div',
+        { className: 'dsn-toolbar' },
+        h(
+          'div',
+          { className: 'dsn-search' },
+          h(Icon, { name: 'search', size: 15 }),
+          h('input', {
+            type: 'search',
+            className: 'dsn-search-input',
+            value: query,
+            placeholder: t('searchPlaceholder'),
+            'aria-label': t('searchPlaceholder'),
+            autoComplete: 'off',
+            spellCheck: false,
+            onChange: event => onQueryChange(event.target.value),
+          }),
+          query
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsn-search-clear',
+                  onClick: () => onQueryChange(''),
+                  title: t('searchClear'),
+                  'aria-label': t('searchClear'),
+                },
+                h(Icon, { name: 'close', size: 13 }),
+              )
+            : null,
+        ),
+        h(
+          'div',
+          { className: 'dsn-sort' },
+          h(Icon, { name: 'sort', size: 14 }),
+          h(
+            'select',
+            {
+              className: 'dsn-sort-select',
+              value: sortMode,
+              title: t('sortLabel'),
+              'aria-label': t('sortLabel'),
+              onChange: event => onSortChange(event.target.value),
+            },
+            SORT_MODES.map(mode => h('option', { key: mode, value: mode }, t(SORT_MODE_KEYS[mode]))),
+          ),
+        ),
+      )
+
+      if (totalNotes === 0) {
         return h(
           React.Fragment,
           null,
@@ -1630,12 +2079,42 @@ window.__ModuleLoader__.load({
         )
       }
 
+      if (notes.length === 0) {
+        return h(
+          React.Fragment,
+          null,
+          toolbar,
+          h(
+            'div',
+            { className: 'dsn-empty dsn-empty-search' },
+            h('span', { className: 'dsn-empty-icon' }, h(Icon, { name: 'search', size: 28 })),
+            h('h3', { className: 'dsn-empty-title' }, t('searchEmptyTitle')),
+            h('p', { className: 'dsn-empty-hint' }, t('searchEmptyHint')),
+            h(
+              'button',
+              { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: () => onQueryChange('') },
+              h(Icon, { name: 'close', size: 15 }),
+              t('searchClear'),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'dsn-footnote' },
+            h(Icon, { name: 'sparkles', size: 13 }),
+            h('span', null, t('dshHint')),
+          ),
+        )
+      }
+
       const active = notes[activeIndex] || notes[0]
       const activeCategory = categoryOf(active, paletteById)
       const nextNote = notes.length > 1 ? notes[(activeIndex + 1) % notes.length] : null
       const nextNote2 = notes.length > 2 ? notes[(activeIndex + 2) % notes.length] : null
       const handleKeyDown = event => {
         if (event.altKey || event.ctrlKey || event.metaKey) return
+        const target = event.target
+        const tag = target && target.tagName ? target.tagName.toLowerCase() : ''
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return
         if (event.key === 'ArrowLeft') {
           event.preventDefault()
           onPrev()
@@ -1653,6 +2132,7 @@ window.__ModuleLoader__.load({
           'aria-label': t('deckLabel'),
           onKeyDown: handleKeyDown,
         },
+        toolbar,
         h(
           'div',
           { className: 'dsn-legend', 'aria-label': t('categoriesTitle') },
@@ -1828,6 +2308,40 @@ window.__ModuleLoader__.load({
         ),
         h(
           'div',
+          { className: 'dsn-field dsn-due-field' },
+          h('label', { className: 'dsn-label', htmlFor: 'dsn-note-due' }, t('dueInputLabel')),
+          h(
+            'div',
+            { className: 'dsn-due-input-row' },
+            h('input', {
+              id: 'dsn-note-due',
+              className: 'dsn-input dsn-due-input',
+              type: 'datetime-local',
+              value: editor.dueLocal || '',
+              disabled: busy,
+              onChange: event => onChange({ dueLocal: event.target.value }),
+            }),
+            editor.dueLocal
+              ? h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-btn dsn-btn-ghost dsn-due-clear',
+                    onClick: () => {
+                      if (!busy) onChange({ dueLocal: '' })
+                    },
+                    disabled: busy,
+                    title: t('dueClear'),
+                    'aria-label': t('dueClear'),
+                  },
+                  h(Icon, { name: 'close', size: 13 }),
+                  h('span', null, t('dueClear')),
+                )
+              : null,
+          ),
+        ),
+        h(
+          'div',
           { className: 'dsn-color-field', role: 'group', 'aria-label': t('colorMeaning') },
           h('span', { className: 'dsn-label' }, t('colorMeaning')),
           h(
@@ -1989,11 +2503,11 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function CategoriesView({ palette, notes, t, onSave, onDelete, onAdd }) {
+    function CategoriesView({ palette, notes, trash = [], t, onSave, onDelete, onAdd }) {
       const [newName, setNewName] = useState('')
       const [newColor, setNewColor] = useState(() => suggestedColor(palette))
       const counts = new Map()
-      for (const note of notes) counts.set(note.colorId, (counts.get(note.colorId) || 0) + 1)
+      for (const note of [...notes, ...trash]) counts.set(note.colorId, (counts.get(note.colorId) || 0) + 1)
       const canAdd = palette.length < MAX_PALETTE
 
       return h(
@@ -2070,6 +2584,196 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function TrashView({ trash, paletteById, t, busy, onRestore, onPurge, onEmpty }) {
+      const [confirmPurgeId, setConfirmPurgeId] = useState(null)
+      const [confirmEmpty, setConfirmEmpty] = useState(false)
+      const now = useNow()
+
+      useEffect(() => {
+        setConfirmPurgeId(current => (current && trash.some(note => note.id === current) ? current : null))
+        if (trash.length === 0) setConfirmEmpty(false)
+      }, [trash])
+
+      if (trash.length === 0) {
+        return h(
+          'div',
+          { className: 'dsn-empty dsn-empty-trash' },
+          h('span', { className: 'dsn-empty-icon' }, h(Icon, { name: 'trash', size: 27 })),
+          h('h3', { className: 'dsn-empty-title' }, t('trashEmptyTitle')),
+          h('p', { className: 'dsn-empty-hint' }, t('trashEmptyHint')),
+        )
+      }
+
+      return h(
+        'section',
+        { className: 'dsn-trash', 'aria-label': t('trash') },
+        h(
+          'div',
+          { className: 'dsn-trash-head' },
+          h(
+            'span',
+            { className: 'dsn-trash-title' },
+            h(Icon, { name: 'trash', size: 16 }),
+            h('span', null, localizedCount(trash.length, t)),
+          ),
+          confirmEmpty
+            ? null
+            : h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                  onClick: () => setConfirmEmpty(true),
+                  disabled: busy,
+                  title: t('emptyTrash'),
+                },
+                h(Icon, { name: 'trash', size: 14 }),
+                h('span', null, t('emptyTrash')),
+              ),
+        ),
+        confirmEmpty
+          ? h(
+              'div',
+              { className: 'dsn-trash-confirm', role: 'alert' },
+              h('span', { className: 'dsn-confirm-text' }, t('emptyTrashConfirm')),
+              h(
+                'div',
+                { className: 'dsn-confirm-btns' },
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                    onClick: () => setConfirmEmpty(false),
+                    disabled: busy,
+                  },
+                  t('cancel'),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'dsn-btn dsn-btn-danger dsn-btn-sm',
+                    onClick: async () => {
+                      if (await onEmpty()) setConfirmEmpty(false)
+                    },
+                    disabled: busy,
+                  },
+                  h(Icon, { name: 'trash', size: 14 }),
+                  t('emptyTrash'),
+                ),
+              ),
+            )
+          : null,
+        h(
+          'div',
+          { className: 'dsn-trash-list' },
+          trash.map(note => {
+            const category = categoryOf(note, paletteById)
+            const categoryName = categoryLabel(category, t)
+            const due = dueInfo(note, t, now)
+            const confirming = confirmPurgeId === note.id
+            return h(
+              'article',
+              {
+                key: note.id,
+                className: 'dsn-trash-item',
+                style: { '--dsn-accent': category.color },
+                'aria-label': `${categoryName}: ${note.title || note.content.slice(0, 48)}`,
+              },
+              h(
+                'div',
+                { className: 'dsn-trash-item-top' },
+                h(
+                  'span',
+                  { className: 'dsn-tag', title: categoryName },
+                  h('span', { className: 'dsn-dot', style: { background: category.color } }),
+                  h('span', { className: 'dsn-tag-label' }, categoryName),
+                ),
+                h(
+                  'span',
+                  { className: 'dsn-trash-deleted' },
+                  h(Icon, { name: 'clock', size: 12 }),
+                  h('span', null, t('deletedAt', { when: formatDateTime(note.deletedAt, t) })),
+                ),
+              ),
+              note.title ? h('h3', { className: 'dsn-trash-item-title' }, note.title) : null,
+              h('div', { className: 'dsn-trash-item-content' }, note.content),
+              due
+                ? h(
+                    'div',
+                    { className: 'dsn-due', 'data-overdue': due.overdue ? 'true' : 'false' },
+                    h(Icon, { name: 'clock', size: 13 }),
+                    h('span', null, due.text),
+                  )
+                : null,
+              confirming
+                ? h(
+                    'div',
+                    { className: 'dsn-confirm', role: 'alert' },
+                    h('span', { className: 'dsn-confirm-text' }, t('deleteForeverConfirm')),
+                    h(
+                      'div',
+                      { className: 'dsn-confirm-btns' },
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                          onClick: () => setConfirmPurgeId(null),
+                          disabled: busy,
+                        },
+                        t('cancel'),
+                      ),
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'dsn-btn dsn-btn-danger dsn-btn-sm',
+                          onClick: async () => {
+                            if (await onPurge(note.id)) setConfirmPurgeId(null)
+                          },
+                          disabled: busy,
+                        },
+                        h(Icon, { name: 'trash', size: 14 }),
+                        t('deleteForever'),
+                      ),
+                    ),
+                  )
+                : h(
+                    'div',
+                    { className: 'dsn-trash-actions' },
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsn-btn dsn-btn-ghost dsn-btn-sm',
+                        onClick: () => onRestore(note.id),
+                        disabled: busy,
+                        title: t('restore'),
+                      },
+                      h(Icon, { name: 'restore', size: 14 }),
+                      h('span', null, t('restore')),
+                    ),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        className: 'dsn-btn dsn-btn-danger dsn-btn-sm',
+                        onClick: () => setConfirmPurgeId(note.id),
+                        disabled: busy,
+                        title: t('deleteForever'),
+                      },
+                      h(Icon, { name: 'trash', size: 14 }),
+                      h('span', null, t('deleteForever')),
+                    ),
+                  ),
+            )
+          }),
+        ),
+      )
+    }
+
     function StickyNotesPane({ t, ctx, sessionId }) {
       const [state, setState] = useState(null)
       const stateRef = useRef(null)
@@ -2078,6 +2782,8 @@ window.__ModuleLoader__.load({
       const [syncIssue, setSyncIssue] = useState(false)
       const [retryTick, setRetryTick] = useState(0)
       const [activeId, setActiveId] = useState(null)
+      const [query, setQuery] = useState('')
+      const [sortMode, setSortMode] = useState('updated_desc')
       const [view, setView] = useState('deck')
       const [editor, setEditor] = useState(null)
       const [confirmDeleteId, setConfirmDeleteId] = useState(null)
@@ -2177,7 +2883,7 @@ window.__ModuleLoader__.load({
 
       useEffect(() => {
         setConfirmDeleteId(null)
-      }, [activeId, view])
+      }, [activeId, view, query])
 
       useEffect(() => {
         if (!notice) return undefined
@@ -2206,22 +2912,33 @@ window.__ModuleLoader__.load({
       )
 
       const notes = state?.notes ?? []
+      const trash = state?.trash ?? []
       const palette = state?.palette ?? []
       const paletteById = useMemo(
         () => new Map(palette.map(item => [item.id, item])),
         [palette],
       )
-      const foundIndex = notes.findIndex(note => note.id === activeId)
+      const visibleNotes = useMemo(
+        () => selectVisibleNotes(notes, query, sortMode, paletteById, t),
+        [notes, query, sortMode, paletteById, t],
+      )
+      useEffect(() => {
+        if (state === null || visibleNotes.length === 0) return
+        if (activeId === null || !visibleNotes.some(note => note.id === activeId)) {
+          setActiveId(visibleNotes[0].id)
+        }
+      }, [state, visibleNotes, activeId])
+      const foundIndex = visibleNotes.findIndex(note => note.id === activeId)
       const activeIndex = foundIndex >= 0 ? foundIndex : 0
-      const active = notes[activeIndex] || null
+      const active = visibleNotes[activeIndex] || null
       const activeCategory = active ? categoryOf(active, paletteById) : null
 
       const step = delta => {
-        if (notes.length <= 1) return
-        setActiveId(notes[(activeIndex + delta + notes.length) % notes.length].id)
+        if (visibleNotes.length <= 1) return
+        setActiveId(visibleNotes[(activeIndex + delta + visibleNotes.length) % visibleNotes.length].id)
       }
       const goTo = index => {
-        if (notes[index]) setActiveId(notes[index].id)
+        if (visibleNotes[index]) setActiveId(visibleNotes[index].id)
       }
       const openNew = () => {
         if (busy) return
@@ -2230,7 +2947,7 @@ window.__ModuleLoader__.load({
           return
         }
         setNotice(null)
-        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette) })
+        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette), dueLocal: '' })
         setConfirmDeleteId(null)
         setView('editor')
       }
@@ -2242,6 +2959,7 @@ window.__ModuleLoader__.load({
           title: active.title || '',
           content: active.content || '',
           colorId: active.colorId,
+          dueLocal: toDateTimeLocal(active.dueAt),
         })
         setConfirmDeleteId(null)
         setView('editor')
@@ -2260,12 +2978,18 @@ window.__ModuleLoader__.load({
           return
         }
         const colorId = editor.colorId || defaultColorId(palette)
+        const dueAt = fromDateTimeLocal(editor.dueLocal || '')
+        if (dueAt === undefined) {
+          setNotice(t('errInvalidDue'))
+          return
+        }
         if (editor.id) {
           const next = await mutate('update', {
             id: editor.id,
             title: editor.title || '',
             content: editor.content || '',
             colorId,
+            dueAt,
           })
           if (!next) return
           setActiveId(editor.id)
@@ -2275,10 +2999,12 @@ window.__ModuleLoader__.load({
             title: editor.title || '',
             content: editor.content || '',
             colorId,
+            dueAt,
           })
           if (!next) return
           const created = next.notes.find(note => !known.has(note.id)) || next.notes[0]
           if (created) setActiveId(created.id)
+          setQuery('')
         }
         setView('deck')
         setEditor(null)
@@ -2301,6 +3027,12 @@ window.__ModuleLoader__.load({
         const remaining = next.notes
         setActiveId(remaining[Math.min(position, remaining.length - 1)]?.id ?? null)
         setConfirmDeleteId(null)
+      }
+      const openTrash = () => {
+        if (busy) return
+        setNotice(null)
+        setConfirmDeleteId(null)
+        setView('trash')
       }
       const openCategories = () => {
         if (busy) return
@@ -2334,6 +3066,19 @@ window.__ModuleLoader__.load({
         const next = await mutate('deleteCategory', { id })
         return Boolean(next)
       }
+      const restoreNote = async id => {
+        const next = await mutate('restore', { id })
+        if (next) setQuery('')
+        return Boolean(next)
+      }
+      const purgeNote = async id => {
+        const next = await mutate('purge', { id })
+        return Boolean(next)
+      }
+      const emptyTrash = async () => {
+        const next = await mutate('emptyTrash', {})
+        return Boolean(next)
+      }
       const retry = () => {
         setStatus('loading')
         setLoadError('')
@@ -2345,6 +3090,21 @@ window.__ModuleLoader__.load({
         actions = h(
           React.Fragment,
           null,
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'dsn-btn dsn-btn-ghost',
+              onClick: openTrash,
+              disabled: busy,
+              title: t('trash'),
+            },
+            h(Icon, { name: 'trash', size: 15 }),
+            h('span', null, t('trash')),
+            trash.length > 0
+              ? h('span', { className: 'dsn-action-count', 'aria-hidden': 'true' }, trash.length)
+              : null,
+          ),
           h(
             'button',
             { type: 'button', className: 'dsn-btn dsn-btn-ghost', onClick: openCategories, disabled: busy },
@@ -2384,10 +3144,21 @@ window.__ModuleLoader__.load({
           onSubmit: saveEditor,
           onCancel: cancelEditor,
         })
+      } else if (view === 'trash' && state !== null) {
+        body = h(TrashView, {
+          trash,
+          paletteById,
+          t,
+          busy,
+          onRestore: restoreNote,
+          onPurge: purgeNote,
+          onEmpty: emptyTrash,
+        })
       } else if (view === 'categories' && state !== null) {
         body = h(CategoriesView, {
           palette,
           notes,
+          trash,
           t,
           onSave: saveCategory,
           onDelete: deleteCategory,
@@ -2416,13 +3187,18 @@ window.__ModuleLoader__.load({
         }
       } else {
         body = h(DeckView, {
-          notes,
+          notes: visibleNotes,
           palette,
           paletteById,
           activeIndex,
           t,
           busy,
           confirmDeleteId,
+          totalNotes: notes.length,
+          query,
+          sortMode,
+          onQueryChange: setQuery,
+          onSortChange: setSortMode,
           onPrev: () => step(-1),
           onNext: () => step(1),
           onGoTo: goTo,
@@ -2909,6 +3685,8 @@ window.__ModuleLoader__.load({
       onConfirmDelete,
     }) {
       const categoryName = categoryLabel(category, t)
+      const now = useNow()
+      const due = dueInfo(note, t, now)
       return h(
         'article',
         {
@@ -2937,6 +3715,14 @@ window.__ModuleLoader__.load({
             h('span', { title: fullTime(note.updatedAt, t) }, relativeTime(note.updatedAt, t)),
           ),
         ),
+        due
+          ? h(
+              'div',
+              { className: 'dsi-due', 'data-overdue': due.overdue ? 'true' : 'false' },
+              h(Icon, { name: 'clock', size: 12 }),
+              h('span', null, due.text),
+            )
+          : null,
         note.title ? h('h4', { className: 'dsi-note-title' }, note.title) : null,
         h(
           'div',
@@ -3183,7 +3969,7 @@ window.__ModuleLoader__.load({
         }
         setNotice(null)
         setConfirmDeleteId(null)
-        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette) })
+        setEditor({ id: null, title: '', content: '', colorId: defaultColorId(palette), dueLocal: '' })
       }
       const openEdit = () => {
         if (!active || busy) return
@@ -3194,6 +3980,7 @@ window.__ModuleLoader__.load({
           title: active.title || '',
           content: active.content || '',
           colorId: active.colorId,
+          dueLocal: toDateTimeLocal(active.dueAt),
         })
       }
       const cancelEditor = () => {
@@ -3211,6 +3998,11 @@ window.__ModuleLoader__.load({
           return
         }
         const colorId = editor.colorId || defaultColorId(palette)
+        const dueAt = fromDateTimeLocal(editor.dueLocal || '')
+        if (dueAt === undefined) {
+          setNotice(t('errInvalidDue'))
+          return
+        }
         const oldIds = new Set((stateRef.current?.notes ?? []).map(note => note.id))
         pendingRef.current += 1
         setBusy(true)
@@ -3225,6 +4017,7 @@ window.__ModuleLoader__.load({
                 title: editor.title || '',
                 content: editor.content || '',
                 colorId,
+                dueAt,
               },
             })
           } else {
@@ -3234,6 +4027,7 @@ window.__ModuleLoader__.load({
                 title: editor.title || '',
                 content: editor.content || '',
                 colorId,
+                dueAt,
               },
             })
           }

@@ -13,6 +13,8 @@ const GUIDANCE = [
   'The user has a right-sidebar sticky-note board (`sticky_notes`).',
   'When they ask you to leave, add, change, remove, or read a sticky note — or when a short reminder, decision, or follow-up would genuinely help them keep track — use the `sticky_notes` tool.',
   'Call `list` first when you need category ids or existing note ids. Pick a meaningful `colorId` from the returned palette; create a category with `save_category` when the existing meanings do not fit.',
+  'Deleting a note moves it to the recycle bin; use `list_trash` to inspect it, and `restore`, `purge` or `empty_trash` when the user asks to recover or permanently remove notes.',
+  'The `dueAt` field is an optional ISO date-time with timezone. It powers a visible reminder badge/overdue highlight; it is not a background push notification.',
   'Sticky notes are visible to the user in the notes tab of the right sidebar and persist locally. Keep them concise, and never say a note was written unless the tool succeeded.',
 ].join(' ')
 
@@ -22,9 +24,15 @@ const TOOL_ACTIONS = [
   'add',
   'update',
   'delete',
+  'list_trash',
+  'restore',
+  'purge',
+  'empty_trash',
   'save_category',
   'delete_category',
 ]
+
+const SORT_MODES = ['updated_desc', 'updated_asc', 'created_desc', 'created_asc', 'title_asc', 'due_asc']
 
 function resolveDataFile() {
   const override = process.env.DSH_STICKY_NOTES_FILE
@@ -105,6 +113,12 @@ function mutateFromUi(store, action, payload) {
       return store.updateNote(input, 'user').state
     case 'delete':
       return store.deleteNote(input).state
+    case 'restore':
+      return store.restoreNote(input, 'user').state
+    case 'purge':
+      return store.purgeNote(input).state
+    case 'emptyTrash':
+      return store.emptyTrash().state
     case 'saveCategory':
       return store.saveCategory(input).state
     case 'deleteCategory':
@@ -138,6 +152,44 @@ function cleanNoteId(value) {
   return value.trim()
 }
 
+function sortToolNotes(notes, mode) {
+  const sortMode = SORT_MODES.includes(mode) ? mode : 'updated_desc'
+  const valueOf = note => note.title || ''
+  return notes
+    .map((note, index) => ({ note, index }))
+    .sort((a, b) => {
+      const aPinned = typeof a.note.pinnedAt === 'string'
+      const bPinned = typeof b.note.pinnedAt === 'string'
+      if (aPinned !== bPinned) return aPinned ? -1 : 1
+      let delta = 0
+      if (sortMode === 'title_asc') {
+        delta = valueOf(a.note).localeCompare(valueOf(b.note), undefined, { numeric: true, sensitivity: 'base' })
+      } else if (sortMode === 'due_asc') {
+        const aTime = typeof a.note.dueAt === 'string' ? Date.parse(a.note.dueAt) : NaN
+        const bTime = typeof b.note.dueAt === 'string' ? Date.parse(b.note.dueAt) : NaN
+        const aHas = Number.isFinite(aTime)
+        const bHas = Number.isFinite(bTime)
+        if (aHas !== bHas) delta = aHas ? -1 : 1
+        else if (aHas && aTime !== bTime) delta = aTime - bTime
+      } else {
+        const field = sortMode.startsWith('created') ? 'createdAt' : 'updatedAt'
+        const aTime = Date.parse(a.note[field])
+        const bTime = Date.parse(b.note[field])
+        if (Number.isFinite(aTime) && Number.isFinite(bTime) && aTime !== bTime) {
+          delta = sortMode.endsWith('_asc') ? aTime - bTime : bTime - aTime
+        }
+      }
+      if (delta !== 0) return delta
+      const aUpdated = Date.parse(a.note.updatedAt)
+      const bUpdated = Date.parse(b.note.updatedAt)
+      if (Number.isFinite(aUpdated) && Number.isFinite(bUpdated) && aUpdated !== bUpdated) {
+        return bUpdated - aUpdated
+      }
+      return a.index - b.index
+    })
+    .map(entry => entry.note)
+}
+
 function toolList(store, args) {
   const snap = store.snapshot()
   const allNotes = snap.notes
@@ -151,6 +203,15 @@ function toolList(store, args) {
     }
     notes = notes.filter(note => note.colorId === args.colorId)
   }
+  const query = typeof args.query === 'string' ? args.query.trim().toLocaleLowerCase() : ''
+  if (query !== '') {
+    notes = notes.filter(note => {
+      const decorated = noteWithCategory(note, snap.palette)
+      return [decorated.title, decorated.content, decorated.colorName, decorated.colorId]
+        .some(value => String(value || '').toLocaleLowerCase().includes(query))
+    })
+  }
+  notes = sortToolNotes(notes, args.sort)
   const rawLimit = Number.isInteger(args.limit) ? args.limit : 20
   const limit = Math.min(50, Math.max(1, rawLimit))
   const shown = notes.slice(0, limit).map(note => {
@@ -166,6 +227,9 @@ function toolList(store, args) {
       updatedBy: decorated.updatedBy,
       createdAt: decorated.createdAt,
       updatedAt: decorated.updatedAt,
+      pinned: Boolean(decorated.pinnedAt),
+      ...(decorated.pinnedAt ? { pinnedAt: decorated.pinnedAt } : {}),
+      ...(decorated.dueAt ? { dueAt: decorated.dueAt } : {}),
       ...preview,
     }
   })
@@ -174,6 +238,7 @@ function toolList(store, args) {
     revision: snap.revision,
     total: allNotes.length,
     matched: notes.length,
+    trashTotal: Array.isArray(snap.trash) ? snap.trash.length : 0,
     notes: shown,
     palette: snap.palette,
     limits: LIMITS,
@@ -200,6 +265,7 @@ function toolAdd(store, args) {
     title: args.title,
     content: args.content,
     colorId: args.colorId,
+    dueAt: args.dueAt,
   }, 'dsh')
   return {
     action: 'add',
@@ -216,6 +282,7 @@ function toolUpdate(store, args) {
   if (Object.prototype.hasOwnProperty.call(args, 'title')) input.title = args.title
   if (Object.prototype.hasOwnProperty.call(args, 'content')) input.content = args.content
   if (Object.prototype.hasOwnProperty.call(args, 'colorId')) input.colorId = args.colorId
+  if (Object.prototype.hasOwnProperty.call(args, 'dueAt')) input.dueAt = args.dueAt
   if (typeof args.pin === 'boolean') input.pin = args.pin
   const result = store.updateNote(input, 'dsh')
   return {
@@ -235,6 +302,77 @@ function toolDelete(store, args) {
     revision: result.state.revision,
     id,
     total: result.state.notes.length,
+    trashTotal: result.state.trash.length,
+    deletedAt: result.note.deletedAt,
+    palette: result.state.palette,
+  }
+}
+
+function toolListTrash(store, args) {
+  const snap = store.snapshot()
+  const rawLimit = Number.isInteger(args.limit) ? args.limit : 20
+  const limit = Math.min(50, Math.max(1, rawLimit))
+  const shown = snap.trash.slice(0, limit).map(note => {
+    const decorated = noteWithCategory(note, snap.palette)
+    const preview = shortPreview(note.content)
+    return {
+      id: decorated.id,
+      title: decorated.title,
+      colorId: decorated.colorId,
+      colorName: decorated.colorName,
+      color: decorated.color,
+      createdAt: decorated.createdAt,
+      updatedAt: decorated.updatedAt,
+      deletedAt: decorated.deletedAt,
+      pinned: Boolean(decorated.pinnedAt),
+      ...(decorated.dueAt ? { dueAt: decorated.dueAt } : {}),
+      ...preview,
+    }
+  })
+  return {
+    action: 'list_trash',
+    revision: snap.revision,
+    total: snap.notes.length,
+    trashTotal: snap.trash.length,
+    notes: shown,
+    palette: snap.palette,
+  }
+}
+
+function toolRestore(store, args) {
+  const id = cleanNoteId(args.id)
+  const result = store.restoreNote({ id }, 'dsh')
+  return {
+    action: 'restore',
+    revision: result.state.revision,
+    note: noteWithCategory(result.note, result.state.palette),
+    total: result.state.notes.length,
+    trashTotal: result.state.trash.length,
+    palette: result.state.palette,
+  }
+}
+
+function toolPurge(store, args) {
+  const id = cleanNoteId(args.id)
+  const result = store.purgeNote({ id })
+  return {
+    action: 'purge',
+    revision: result.state.revision,
+    id,
+    total: result.state.notes.length,
+    trashTotal: result.state.trash.length,
+    palette: result.state.palette,
+  }
+}
+
+function toolEmptyTrash(store) {
+  const result = store.emptyTrash()
+  return {
+    action: 'empty_trash',
+    revision: result.state.revision,
+    removed: result.count,
+    total: result.state.notes.length,
+    trashTotal: result.state.trash.length,
     palette: result.state.palette,
   }
 }
@@ -279,6 +417,14 @@ function executeTool(store, args) {
       return toolUpdate(store, args)
     case 'delete':
       return toolDelete(store, args)
+    case 'list_trash':
+      return toolListTrash(store, args)
+    case 'restore':
+      return toolRestore(store, args)
+    case 'purge':
+      return toolPurge(store, args)
+    case 'empty_trash':
+      return toolEmptyTrash(store)
     case 'save_category':
       return toolSaveCategory(store, args)
     case 'delete_category':
@@ -301,15 +447,19 @@ function renderToolResult(args, value) {
   switch (value.action) {
     case 'list': {
       const lines = [
-        `Sticky notes: ${value.total} total, ${value.matched} matched, showing ${value.notes.length} (revision ${value.revision}).`,
+        `Sticky notes: ${value.total} total, ${value.matched} matched, showing ${value.notes.length}; ${value.trashTotal} in recycle bin (revision ${value.revision}).`,
         `Categories (use id as colorId): ${categoryList(value.palette)}`,
       ]
       if (value.notes.length === 0) {
         lines.push('(No sticky notes matched.)')
       }
       for (const note of value.notes) {
+        const flags = [
+          note.pinned ? 'pinned' : '',
+          note.dueAt ? `due ${note.dueAt}` : '',
+        ].filter(Boolean).join(', ')
         lines.push(
-          `- [${note.id}] "${note.title || '(untitled)'}" · ${note.colorName} (${note.colorId}, ${note.color}) · by ${note.updatedBy} · updated ${note.updatedAt}`,
+          `- [${note.id}] "${note.title || '(untitled)'}" · ${note.colorName} (${note.colorId}, ${note.color}) · by ${note.updatedBy} · updated ${note.updatedAt}${flags ? ` · ${flags}` : ''}`,
         )
         if (note.preview) lines.push(`  ${note.preview}`)
       }
@@ -324,6 +474,7 @@ function renderToolResult(args, value) {
           `Title: ${note.title || '(untitled)'}`,
           `Category: ${note.colorName} (colorId ${note.colorId}, ${note.color})`,
           `Created by ${note.createdBy} at ${note.createdAt}; last updated by ${note.updatedBy} at ${note.updatedAt}`,
+          `Pinned: ${note.pinnedAt ? `yes (${note.pinnedAt})` : 'no'}${note.dueAt ? `; due: ${note.dueAt}` : ''}`,
           '--- content ---',
           note.content,
           '--- end content ---',
@@ -343,7 +494,35 @@ function renderToolResult(args, value) {
     case 'delete':
       return [{
         type: 'text',
-        text: `Deleted sticky note [${value.id}]. ${value.total} note(s) remain. Revision ${value.revision}.`,
+        text: `Moved sticky note [${value.id}] to the recycle bin. ${value.total} note(s) remain active, ${value.trashTotal} in trash. Use list_trash or restore to recover it. Revision ${value.revision}.`,
+      }]
+    case 'list_trash': {
+      const lines = [
+        `Recycle bin: ${value.trashTotal} deleted note(s), showing ${value.notes.length}; ${value.total} active note(s) (revision ${value.revision}).`,
+      ]
+      if (value.notes.length === 0) lines.push('(Recycle bin is empty.)')
+      for (const note of value.notes) {
+        lines.push(
+          `- [${note.id}] "${note.title || '(untitled)'}" · ${note.colorName} (${note.colorId}) · deleted ${note.deletedAt}`,
+        )
+        if (note.preview) lines.push(`  ${note.preview}`)
+      }
+      return [{ type: 'text', text: lines.join('\n') }]
+    }
+    case 'restore':
+      return [{
+        type: 'text',
+        text: `Restored sticky note [${value.note.id}] "${value.note.title || '(untitled)'}" from the recycle bin. ${value.total} active note(s), ${value.trashTotal} in trash. Revision ${value.revision}.`,
+      }]
+    case 'purge':
+      return [{
+        type: 'text',
+        text: `Permanently deleted sticky note [${value.id}] from the recycle bin. ${value.total} active note(s), ${value.trashTotal} in trash. Revision ${value.revision}.`,
+      }]
+    case 'empty_trash':
+      return [{
+        type: 'text',
+        text: `Emptied the recycle bin (${value.removed} note(s) permanently deleted). ${value.total} active note(s). Revision ${value.revision}.`,
       }]
     case 'save_category':
       return [{
@@ -366,7 +545,7 @@ function createStickyNotesTool(store) {
     description: [
       'Read and write the user\'s right-sidebar sticky notes. Use this when the user asks you to add, change, delete, or read a sticky note, asks you to leave them a note/reminder, or when a short reminder or decision should stay visible beside the conversation.',
       'Notes support multi-line text and are displayed immediately as a colored stack in the notes tab of the right sidebar — tell the user it is on the board after the tool succeeds.',
-      'Actions: list (categories + note previews; optional colorId filter and limit), get (full content by id), add (content required; optional title and colorId; defaults to the standard note category), update (id plus any of title, content, colorId, pin: true to pin or pin: false to unpin), delete (id), save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first. The first pin records pinnedAt and later pins keep it; unpinning clears pinnedAt.',
+      'Actions: list (categories + note previews; optional colorId filter, query search, sort mode and limit), get (full content by id), add (content required; optional title, colorId and dueAt), update (id plus any of title, content, colorId, dueAt, pin: true to pin or pin: false to unpin), delete (id; moves the note to the recycle bin), list_trash (deleted notes), restore (id; restores from the recycle bin), purge (id; permanently deletes from the recycle bin), empty_trash, save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused by active or trashed notes). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first unless a sort mode is supplied. The first pin records pinnedAt and later pins keep it; unpinning clears pinnedAt. dueAt is an optional ISO 8601 date-time with timezone; the UI shows due badges and overdue highlighting, and null or empty string clears it on update.',
       'Use colorId from the palette returned by list; create a color category with save_category if none fits the intended priority/meaning. Use list first to avoid duplicates and to get valid ids. Prefer concise note content.',
     ].join(' '),
     parameters: {
@@ -379,7 +558,7 @@ function createStickyNotesTool(store) {
         },
         id: {
           type: 'string',
-          description: 'Note id (get/update/delete) or category id (save_category update/delete_category).',
+          description: 'Note id (get/update/delete/restore/purge) or category id (save_category update/delete_category).',
         },
         title: {
           type: 'string',
@@ -392,6 +571,19 @@ function createStickyNotesTool(store) {
         colorId: {
           type: 'string',
           description: 'Category id from the palette returned by list, e.g. urgent, important, progress, done, idea, note or a custom id.',
+        },
+        dueAt: {
+          type: 'string',
+          description: 'Optional reminder/due date as ISO 8601 with timezone, e.g. 2026-12-31T09:00:00+08:00. On update, null or an empty string clears the due date. The UI displays due badges and overdue highlighting (not a background push notification).',
+        },
+        query: {
+          type: 'string',
+          description: 'For list only: case-insensitive search text matched against title, content and category name/id.',
+        },
+        sort: {
+          type: 'string',
+          enum: SORT_MODES,
+          description: 'For list only: order within the pinned and unpinned groups. Defaults to updated_desc.',
         },
         name: {
           type: 'string',
@@ -409,7 +601,7 @@ function createStickyNotesTool(store) {
           type: 'integer',
           minimum: 1,
           maximum: 50,
-          description: 'For list: maximum notes to return (default 20).',
+          description: 'For list or list_trash: maximum notes to return (default 20, max 50).',
         },
       },
       required: ['action'],

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Notas adesivas do painel de sessão do DSH",
-    "description": "Mantenha uma pilha colorida de notas adesivas na barra lateral direita e no painel de sessão, com paginação, edição, exclusão, envio de rascunhos para outros chats e leitura/escrita pelo DSH.",
+    "description": "Mantenha uma pilha colorida de notas adesivas na barra lateral direita e no painel de sessão, com pesquisa, ordenação, lembretes de prazo, lixeira recuperável, paginação, edição, fixação, rascunhos para outros chats e leitura/escrita pelo DSH.",
     "detail": "docs/DETAIL.en.md"
   }
 }

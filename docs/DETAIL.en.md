@@ -58,6 +58,15 @@ Palette entries keep a literal `name` as a fallback for older readers, the Host 
 - In `updateNote`, `pin: true` records `pinnedAt` on the first pin and preserves it on repeated pins. `pin: false` deletes `pinnedAt`, updates `updatedAt`/`updatedBy`, and lets the note fall back into the unpinned group ordered by update time. Only real booleans are accepted; other types do not count as an update. The `sticky_notes` tool schema accepts both values.
 - Action buttons never shrink: `.dsn-icon-btn` and `.dsi-btn` use `flex: 0 0 auto`, while `.dsn-card-actions`, `.dsi-card-actions`, and `.dsi-foot` wrap. The hint labels also use `flex: 0 0 auto`. On narrow sidebars and in languages with longer button labels, the action group wraps as intact buttons instead of overlapping, clipping, or squeezing sibling buttons. The pinned-state toggle is emphasized with accent color.
 
+## Search, sorting, reminders, and trash (0.5.0)
+
+- **Search**: The sidebar deck toolbar has a search input backed by `selectVisibleNotes(notes, query, sortMode, paletteById, t)`. Matching is case-insensitive across title, body, category id, localized category name, and stored fallback name. The search and sort controls ignore the deck's arrow-key paging shortcuts while focused. No matches shows a dedicated empty state and a clear-search button. The inline session-panel card stays compact with no toolbar.
+- **Sorting**: The sort `<select>` offers `updated_desc` (default), `updated_asc`, `created_desc`, `created_asc`, `title_asc`, `due_asc`. The comparator always keeps pinned notes first, applies the selected order within each group, puts untitled notes last for title order and undated notes last for due order, then falls back to `updatedAt` and original index for deterministic ties. The host `list` action uses the same modes plus a `query` filter.
+- **Due-date reminders (in-page visual medium scope)**: The optional `dueAt` field accepts strict ISO 8601 timestamps with timezone, normalizes to UTC, throws `INVALID_DUE_AT` for bad input, and is cleared with `null` or an empty string. `createNote` and `updateNote` accept it. `EditorView` uses a native `datetime-local` input with local/UTC conversion helpers and a clear button. `NoteCard` and `InlineNoteCard` show a localized due badge above the body, turn it red via `data-overdue` after the deadline, and refresh it with `useNow` every 30 seconds. This is not a background or OS notification and adds no footer button.
+- **Trash storage**: State adds `trash: []`; each entry keeps the original note fields plus `deletedAt`, sorted newest deleted first. Limits allow 100 active notes and 100 trashed notes. `deleteNote` moves a note to trash; `restoreNote` removes `deletedAt`, refreshes `updatedAt`/`updatedBy`, keeps category/`pinnedAt`/`dueAt`, and refuses with `NOTE_LIMIT` if active notes are full; `purgeNote` permanently removes one; `emptyTrash` clears all. Deletion is refused with `TRASH_LIMIT` when trash is full. Category deletion checks both active and trashed notes (`CATEGORY_IN_USE`).
+- **Trash UI**: The sidebar header adds a Trash button with a deleted-count badge. Note delete confirmations now say “Move to Trash?”. `TrashView` lists category, title, content, optional due badge, and deletion time; it offers Restore, a two-step Delete permanently, and a two-step Empty trash. `CategoriesView` includes trashed notes in its counts. The inline editor also supports due dates, and deletes from either surface enter the same trash.
+- **Persistence/index**: Old states without `trash`/`dueAt` load with an empty trash and no reminders. `index.json` rows may include `dueAt`, and the top level adds `trashCount`. Older 0.4.x versions ignore and may drop these fields on write, so back up before downgrading.
+
 ## Cross-chat draft delivery
 
 `ShareDialog` subscribes to `ctx.sessions.list` and `ctx.workspaces.list`. Targets are limited to non-archived, non-empty normal chats in the current workspace; the current chat, subagent chats, side chats, and chats in other workspaces are excluded. After selection it obtains a conversation binding with `ctx.sessions.retain(...)`, calls `conversation.input.requestDraftInitialization(..., { whenDraftExists: 'append' })`, navigates with `ctx.uiWorkspace.openSession(id)`, and releases the reference in `finally`.
@@ -67,19 +76,19 @@ The draft is never sent automatically. Its header and footer use the active UI l
 ## Storage and index
 
 - The authoritative file is `notes.json` under the active profile's `sticky-notes-data` directory (or the path from `DSH_STICKY_NOTES_FILE`). Defaults: `DSH_PROFILE_DIR` first, then `~/.dsh/profiles/<DSH_PROFILE or desktop>`.
-- State shape: `{ version: 1, revision, updatedAt, notes, palette }`. Palette entries may include `nameKey` for localizable built-ins. Writes are serialized to a temporary file in the same directory and then renamed; corrupt JSON is moved aside as a timestamped backup before a fresh store is created.
-- Limits: 100 notes, 120-character titles, 6000-character bodies, 24 categories, at least one category. A category that is in use cannot be deleted.
-- Ordering: pinned notes first, then by `updatedAt` descending; ties preserve insertion/loading order deterministically. `pinnedAt` is persisted on the first pin only; `pin: false` clears it, and a later `pin: true` records a fresh timestamp.
-- `index.json` is derived and rewritten after startup and each commit. It has `schema: "dsh-sticky-notes-index/v1"`, `plugin`, `stateFile`, revision/timestamps, and note summaries; `notes.json` remains authoritative. An index write failure does not fail a note operation.
+- State shape: `{ version: 1, revision, updatedAt, notes, trash, palette }`. Active notes may include `pinnedAt` and `dueAt`; trash entries add `deletedAt`; palette entries may include `nameKey` for localizable built-ins. Writes are serialized to a temporary file in the same directory and then renamed; corrupt JSON is moved aside as a timestamped backup before a fresh store is created.
+- Limits: 100 active notes, 100 trashed notes, 120-character titles, 6000-character bodies, 24 categories, at least one category. A category used by active or trashed notes cannot be deleted.
+- Ordering: pinned notes first, then by `updatedAt` descending; ties preserve insertion/loading order deterministically. `pinnedAt` is persisted on the first pin only; `pin: false` clears it, and a later `pin: true` records a fresh timestamp. Trash is ordered by `deletedAt` descending.
+- `index.json` is derived and rewritten after startup and each commit. It has `schema: "dsh-sticky-notes-index/v1"`, `plugin`, `stateFile`, revision/timestamps, `trashCount`, and active-note summaries with optional `nameKey`/`dueAt`; `notes.json` remains authoritative. An index write failure does not fail a note operation.
 
 ## Host tool and HTTP API
 
-- `ctx.tools.register(...)` exposes `sticky_notes` with `list`, `get`, `add`, `update`, `delete`, `save_category`, and `delete_category`; `update` accepts boolean `pin` (`true` pins, `false` unpins). UI writes use actor `user`; tool writes use actor `dsh`.
+- `ctx.tools.register(...)` exposes `sticky_notes` with `list`, `get`, `add`, `update`, `delete`, `list_trash`, `restore`, `purge`, `empty_trash`, `save_category`, and `delete_category`. `list` accepts `query` and `sort`; `add`/`update` accept `dueAt`; `update` accepts boolean `pin`; `delete` moves to trash. UI writes use actor `user`; tool writes use actor `dsh`.
 - HTTP routes live under `/sticky-notes/api` (`snapshot`, `mutate`), accept POST only, cap request bodies at 64 KiB, and return `Cache-Control: no-store`.
 - The route is registered with `auth: "anonymous"` but every request must pass DSH's `connection.admit(req)` fence before dispatch. If the fence is not ready, requests receive 503; rejected requests receive 403. A manual probe with no credentials and a cross-origin POST both returned 403 on DSH 0.3.0-rc.5.
 
 ## Verification
 
 - `npm run check`: syntax checks for `index.js`, `client.js`, and `lib/store.js`.
-- `npm test`: data-layer, migration, and validation tests.
+- `npm test`: data-layer, migration, trash/reminder, eight-language and client wiring tests.
 - Release checks and historical manual verification notes are recorded in [TESTING.md](TESTING.md).

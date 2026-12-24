@@ -28,7 +28,7 @@
 ## 界面语言与内置分类本地化（0.4.0）
 
 - DSH 0.3.0-rc.5 官方内置的八种界面语言都已在 `client.js` 注册：`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru`、`pt`（巴西葡萄牙语）。`locale/` 下也有对应的八个元数据 JSON；`zh` 的详情页指向中文实现说明，其余语言显示英文 `docs/DETAIL.en.md`。
-- 八个字典都包含同样的 105 个键（0.4.1 起新增 `unpin`），`zh`/`en` 是基线；`test/locales.test.js` 会检查键集合、非空字符串、`{number}` 占位符、日期区域设置及元数据文件。
+- 八个字典都包含同样的 132 个键（0.4.1 新增 `unpin`，0.5.0 新增搜索/排序/提醒/回收站相关的 27 个键），`zh`/`en` 是基线；`test/locales.test.js` 会检查键集合、非空字符串、`{number}`/`{when}` 占位符、日期区域设置及元数据文件。
 - 相对时间改用 `Intl.RelativeTimeFormat`，数量用 `Intl.PluralRules` 选择单复数形式（例如俄语 `заметка / заметки / заметок`）；`goToNote` 使用 `{number}` 模板，避免把词序不同的语言硬拼起来。
 - 六个内置分类在 `DEFAULT_PALETTE` 中带稳定的 `nameKey`（`defaultUrgent` 等）。`categoryLabel(category, t)` 在渲染时按当前语言取显示名；`CategoryRow` 用当前显示名比较重命名，单纯切换语言或改颜色不会把默认名冻结成自定义名。转发草稿、卡片标签、颜色选择器、图例和无障碍标签都使用同一个本地化显示名。
 - 旧 0.3.x 数据迁移在 `normalizeState` 完成：只有仍使用内置 id（`urgent` 等）且 `name` 正好等于旧版默认中文名的条目，才补上 `nameKey`；用户改过名的内置分类、自定义分类以及重复 id 被重新编号的条目都保留为字面名称，永不被翻译。`saveCategory` 改 `name` 时删除 `nameKey`，只改颜色时保留。
@@ -48,6 +48,16 @@
 - 侧栏 `NoteCard` 与会话面板 `InlineNoteCard` 都渲染同一个切换按钮：未置顶时显示图钉上箭头 + 「置顶」，已置顶时显示图钉下箭头 + 「取消置顶」，并用 `aria-pressed` 表示置顶状态。侧栏 `pinActive` 调用 `mutate('update', { id, pin: !active.pinnedAt })`；会话面板 `togglePin` 直接调用 `api('mutate', …)` 后 `acceptSnapshot` 并保持当前便签为 active。加载时 `busy` 会禁用按钮，避免连点。
 - `updateNote` 只接受布尔 `pin`：`true` 首次置顶写入 `pinnedAt`，已置顶时保留原值；`false` 删除 `pinnedAt`，仍更新 `updatedAt`/`updatedBy`，因此取消置顶后按新的更新时间回到未置顶组的相应位置。非布尔值不会当作取消置顶；`sticky_notes` 工具的 `pin` schema 同步支持 `true/false`。
 - 为避免新增按钮挤坏操作栏：`.dsn-icon-btn` 与 `.dsi-btn` 设为 `flex: 0 0 auto`，按钮文字不压缩；`.dsn-card-actions`、`.dsi-card-actions` 可换行并限制最大宽度为 100%；`.dsi-foot` 从单行不换行改为 `flex-wrap: wrap`，提示文字 `flex: 0 0 auto`；`.dsn-foot-hint` 同样不参与压缩。窄侧栏或长语言（德/俄等）下，整组按钮会换行到下一行并保持完整文字；已置顶按钮用强调色加粗表示状态。
+
+## 搜索、排序、提醒与回收站（0.5.0）
+
+- **搜索**：`DeckView` 顶部的 `.dsn-toolbar` 包含 `.dsn-search` 输入框；`selectVisibleNotes(notes, query, sortMode, paletteById, t)` 在客户端内存中按标题、正文、分类 ID、本地化分类名和存储分类名做不区分大小写的过滤。搜索框与排序下拉框的按键事件不会被便签堆的左右方向键翻页拦截。无匹配结果时显示独立空态和「清除搜索」按钮；会话内 `InlineNoteCard` 保持单张紧凑视图，不显示工具栏。
+- **排序**：排序下拉支持 `updated_desc`（默认）、`updated_asc`、`created_desc`、`created_asc`、`title_asc`、`due_asc`。`selectVisibleNotes` 先比较是否置顶，置顶组永远在未置顶组之前，再在组内比较对应字段；`title_asc` 用当前 `dateLocale` 做数值感知排序且空标题放后，`due_asc` 将无提醒的便签放最后；相等时回退到 `updatedAt` 倒序和原始索引，保证顺序稳定。工具 `list` 使用 `sortToolNotes` 实现相同规则并支持 `query`。
+- **提醒 / 到期时间**：存储字段 `dueAt` 可选，只接受带时区且日历字段有效的 ISO 8601 字符串，归一化为 UTC；`cleanDueAt` 对无效值抛出 `INVALID_DUE_AT`，`null` 或空字符串清除。`createNote` / `updateNote` 支持可选 `dueAt`，更新时即便只改 `dueAt` 也会刷新 `updatedAt`。`EditorView` 用原生 `input[type="datetime-local"]`，`toDateTimeLocal` / `fromDateTimeLocal` 负责本地时间与 UTC ISO 转换，并提供清除按钮。`dueInfo` 在右侧栏和会话面板卡片显示本地化的「到期 / 已过期」徽章（`data-overdue` 控制红色状态），`useNow` 每 30 秒刷新一次状态；徽章位于卡片正文上方，不占用底部按钮。这是页面内可视化提醒，不做后台/系统通知。
+- **回收站数据**：状态新增顶层 `trash: []`，每条保留原便签字段并附加 `deletedAt`，按删除时间倒序且稳定；`LIMITS.maxTrash = 100`。`deleteNote` 将活动便签移入 `trash` 并返回 `{ id, note, state }`；`restoreNote` 移除 `deletedAt`、刷新 `updatedAt`/`updatedBy`、保留原分类/`pinnedAt`/`dueAt` 并放回活动便签；`purgeNote` 永久移除一条；`emptyTrash` 清空并返回删除数量。活动便签满 100 时恢复抛 `NOTE_LIMIT`，回收站满 100 时删除抛 `TRASH_LIMIT`；`deleteCategory` 同时检查 `notes` 与 `trash`，被任一方使用都抛 `CATEGORY_IN_USE`。
+- **回收站界面**：右侧栏 `StickyNotesPane` 新增 `query`、`sortMode` 和 `view === 'trash'`。便签堆顶部按钮行新增带数量徽章的「回收站」按钮；点击删除仍先进入确认区，但文案改为「移到回收站？」。`TrashView` 显示回收站数量、分类标签、标题、正文、到期徽章和删除时间；每条有「恢复」「彻底删除」，分别需二次确认；顶部有「清空回收站」及二次确认。所有操作调用 `mutate('restore' | 'purge' | 'emptyTrash')`；分类管理页的计数包含回收站便签，避免显示可删除但服务端拒绝。编辑器与内嵌会话面板同样可设置/清除提醒；内嵌面板的删除也进入同一回收站。
+- **持久化与索引**：旧数据没有 `trash` / `dueAt` 时按空回收站、无提醒加载；新增/恢复/删除均落盘并重建索引。`index.json` 的活动便签行可带 `dueAt`，顶层新增 `trashCount`。旧版 0.4.x 不认识这两个字段，回退旧版前应备份，以免旧版写盘时丢失回收站/提醒信息。
+- **新增错误码**：`TRASH_LIMIT`、`TRASH_NOTE_NOT_FOUND`、`INVALID_DUE_AT`；客户端 `ERROR_KEYS` 已映射到对应本地化文案。
 
 ## 跨对话草稿分发
 
@@ -83,22 +93,22 @@ reference.release()
 
 0.3.0 起，`index.js` 在 data 目录推导出同目录的 `index.json`，传入 `createNoteStore({ filePath, indexFilePath })`，并在 `/snapshot`、`/mutate` 的返回快照里补上 `indexFile`，使客户端在读取、新建和修改后都能拿到同一路径。客户端不要求宿主新增接口，也不注入 skill。
 
-`index.json` 的结构为 `schema: "dsh-sticky-notes-index/v1"`、`plugin`、`description`、`stateFile`（绝对路径）、`stateSchemaVersion`、`revision`、`updatedAt` 和 `notes` 数组。每个摘要条目包含 `id`、`title`、`colorId`、`categoryName`、`color`、`excerpt`、`createdAt`、`updatedAt`、`createdBy`、`updatedBy`。`description` 直接告诉读取者：按来源 ID 在 `notes` 中找到摘要，再读取 `stateFile` 指向的 `notes.json`，用同一 `id` 定位完整正文。索引摘要最多 180 字，仅用于快速辨认；完整正文、自定义分类名称等以权威状态文件为准。
+`index.json` 的结构为 `schema: "dsh-sticky-notes-index/v1"`、`plugin`、`description`、`stateFile`（绝对路径）、`stateSchemaVersion`、`revision`、`updatedAt`、`trashCount` 和 `notes` 数组。每个摘要条目包含 `id`、`title`、`colorId`、`categoryName`、`color`、`excerpt`、`createdAt`、`updatedAt`、`createdBy`、`updatedBy`，可选 `nameKey` 与 `dueAt`。`description` 直接告诉读取者：按来源 ID 在 `notes` 中找到摘要，再读取 `stateFile` 指向的 `notes.json`，用同一 `id` 定位完整正文。索引摘要最多 180 字，仅用于快速辨认；完整正文、自定义分类名称、回收站内容等以权威状态文件为准。
 
 索引跟随 store 初始化及每次成功 commit 重建，整个文件用临时文件替换写入。索引是派生缓存，写失败会被静默忽略，不改变写便签的结果；索引丢失时，下次启动或写入会从 `notes.json` 再生成。没有这个索引时，普通文件读取也仍能直接读 `notes.json`，索引提供的是稳定、轻量的入口和来源元数据。
 
 ## 数据模型与存储
 
-`lib/store.js` 暴露 `LIMITS`、`DEFAULT_PALETTE`、`StickyNotesError`、`createNoteStore({ filePath, indexFilePath })`。省略 `indexFilePath` 时默认写到 `path.join(path.dirname(filePath), 'index.json')`。store 返回 `snapshot()`、`createNote(input, actor)`、`updateNote(input, actor)`、`deleteNote(input)`、`saveCategory(input)`、`deleteCategory(input)`。
+`lib/store.js` 暴露 `LIMITS`、`DEFAULT_PALETTE`、`StickyNotesError`、`createNoteStore({ filePath, indexFilePath })`。省略 `indexFilePath` 时默认写到 `path.join(path.dirname(filePath), 'index.json')`。store 返回 `snapshot()`、`createNote(input, actor)`、`updateNote(input, actor)`、`deleteNote(input)`、`restoreNote(input, actor)`、`purgeNote(input)`、`emptyTrash()`、`saveCategory(input)`、`deleteCategory(input)`。
 
-- 数据结构：`{ version: 1, revision, updatedAt, notes, palette }`。便签含 `id`、`title`、`content`、`colorId`、`createdBy`、`updatedBy`、`createdAt`、`updatedAt`，置顶时还有可选 `pinnedAt`；分类含 `id`、`name`、`color`、`createdAt`、`updatedAt`。全部为扁平对象，没有额外的活动分类字段。
+- 数据结构：`{ version: 1, revision, updatedAt, notes, trash, palette }`。活动便签含 `id`、`title`、`content`、`colorId`、`createdBy`、`updatedBy`、`createdAt`、`updatedAt`，置顶时还有可选 `pinnedAt`，有提醒时带可选 `dueAt`；回收站便签保留这些字段并带 `deletedAt`；分类含 `id`、`name`、`color`、`createdAt`、`updatedAt`。`version` 仍为 1，新增字段为附加结构；分类管理、搜索和排序在前端处理。
 - 新便签 ID 以 `n_` 开头，分类以 `cat_` 开头，后接随机字节。
 - 颜色统一转小写六位十六进制（如 `#3b82f6`）。
 - 排序：置顶便签最前，然后按 `updatedAt` 从新到旧。
 - 0.3.7 起，只有带时区且日历字段有效的 `pinnedAt` ISO 8601 时间戳才表示置顶；`asPinnedAt` 会拒绝 `Date.parse` 宽松接受的日历溢出日期（如 `2024-02-30`）和非 ISO 文本。创建未置顶便签时不写该字段，首次 `pin: true` 以当次 `nowIso()` 写入，重复置顶不改写它；`pin: false` 会删除 `pinnedAt`，之后再次 `pin: true` 会写入新的时间戳。`normalizeState` 会把合法值规范成 UTC ISO 并保留，缺失或非法时省略字段、按未置顶加载。
 - 统一排序在 `normalizeState` 和每次成功 `commit` 时执行：先比较是否置顶，置顶组在未置顶组之前；两组内部都按 `updatedAt` 从新到旧。`updatedAt` 相同时按规范化/写入前的原数组索引保持相对次序（显式稳定排序，不随机），因此快照、写回文件和重启重新加载的顺序一致。编辑、改色或改标题都会刷新 `updatedAt`，便签只在所属分组内按新时间移动。
 - 迁移限制：0.3.6 及更早版本没有持久化 `pinnedAt`，旧置顶只是把条目移到数组最前。仅凭数组顺序无法可靠区分旧置顶项和新便签，所以升级后旧数据一律视为未置顶，不会伪造置顶状态；原先的旧置顶需要用户重新置顶一次。
-- 校验：便签最多 100 张，标题最多 120 字，内容最多 6000 字，分类 24 个上限，至少保留 1 个分类，被便签引用的分类不能删除。
+- 校验：活动便签最多 100 张，回收站最多 100 条，标题最多 120 字，内容最多 6000 字，`dueAt` 为可选严格 ISO 8601 时间，分类 24 个上限，至少保留 1 个分类，被活动或回收站便签引用的分类不能删除。
 - 写入时先序列化到同目录临时文件再替换，然后重建 `index.json`；启动时如果 JSON 无法解析，会先把旧文件重命名为备份，再初始化默认数据并生成索引。
 - 数据文件定位顺序：`DSH_STICKY_NOTES_FILE` → `DSH_PROFILE_DIR/sticky-notes-data/notes.json` → `~/.dsh/profiles/<DSH_PROFILE 或 desktop>/sticky-notes-data/notes.json`。
 
@@ -106,7 +116,7 @@ reference.release()
 
 `ctx.tools.register(createStickyNotesTool(store))` 注册名为 `sticky_notes` 的工具；`ctx.systemPrompt.section` 以 `order: 91` 给模型一段简短使用引导。
 
-- `list` / `get` / `add` / `update` / `delete` 分别对应便签的读取和写入。
+- `list` / `get` / `add` / `update` / `delete` 分别对应便签的读取和写入；`list` 支持 `query` 和 `sort`，`add/update` 支持 `dueAt`，`delete` 移入回收站。`list_trash` / `restore` / `purge` / `empty_trash` 管理回收站。
 - `save_category` / `delete_category` 修改颜色分类。
 - 工具输出带分类 ID、颜色、创建/更新来源和时间；`add` 默认落到「普通」分类。
 - 用户从 UI 写入时 `actor='user'`，DSH 写入时 `actor='dsh'`；界面显示「我」或「DSH」。
@@ -123,10 +133,12 @@ reference.release()
 - `StickyNotesPane` 与 `StickyInlineSection` 各自通过轮询 `snapshot`（每 2 秒）并监听窗口聚焦、页面可见性来刷新数据，没有额外的自定义事件总线。
 - 写操作通过 `mutate` 完成；成功后直接用返回的状态更新界面，并保存 `revision` 以避免旧响应覆盖新状态；会话内入口在新便签或已编辑便签变化后尽量让当前便签保持可见。
 - `DeckView` 用纸张堆叠视觉（底层的两张色纸 + 当前卡）和圆点/左右按钮翻页；`EditorView` 提供新建/编辑表单，桌面大小两处入口都会使用；`CategoriesView` 提供分类颜色管理。
+- `DeckView` 新增 `.dsn-toolbar`（搜索框 + 排序下拉）和无结果空态；`TrashView` 提供回收站列表、恢复、彻底删除和清空确认；`NoteCard` / `InlineNoteCard` 显示到期徽章，`EditorView` 显示可选提醒时间输入和清除按钮。
 - 样式全部在 `client.js` 中注入一个 `<style data-plugin="@wyiad/dsh-sticky-notes-always-right">`，使用 CSS 变量适配明暗主题，并以容器查询适配窄侧栏和窄会话面板；不加载外部资源。会话内卡片是紧凑样式，弹窗有自己的全屏遮罩和层级。
 
 ## 验证记录
 
+- 0.5.0：`npm run check` 通过；`npm test` 共 32 项全部通过（存储层 25、八语言 3、客户端 4）；`npm pack --dry-run` 含 24 个预期文件（归档约 104 KB、解包约 392 KB）。新增搜索/排序/提醒/回收站测试。通过真实 `sticky_notes` 工具在运行中的 DSH 0.3.0-rc.5 上冒烟验证了新增、搜索 `query`、`sort: due_asc`、移入回收站、`list_trash`、恢复、再次删除和彻底删除；临时测试便签已彻底移除，两张截图示例便签保留，回收站为空。界面上的搜索、排序下拉、提醒徽章和回收站仍需发布者实点验收。
 - 0.4.1：`npm run check` 通过；`npm test` 共 27 项全部通过，新增取消置顶、重新置顶、多个置顶项中取消其一、双入口切换及按钮不收缩/可换行的守护测试；`npm pack --dry-run` 含 24 个预期文件（归档约 84 KB、解包约 309 KB）。发布者在界面中切换语言抽查过长标签并实测了置顶/取消置顶按钮，未发现挤压；`engines.dsh` 已收紧为精确的 `0.3.0-rc.5`。
 - 0.4.0：`npm run check` 通过；`npm test` 共 24 项全部通过；`npm pack --dry-run` 含 24 个预期文件（归档约 81 KB、解包约 296 KB）。在 DSH 0.3.0-rc.5 中实际安装 0.4.0，旧数据的两张便签与六个默认分类在索引中正确带出 `nameKey`。详见 [TESTING.md](TESTING.md)。
 - `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。

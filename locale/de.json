@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Haftnotizen im DSH-Sitzungspanel",
-    "description": "Ein farbiger Stapel Haftnotizen in der rechten Seitenleiste und im Sitzungspanel – mit Blättern, Bearbeiten, Löschen, Entwürfen für andere Chats und Lese-/Schreibzugriff für DSH.",
+    "description": "Ein farbiger Stapel Haftnotizen in der rechten Seitenleiste und im Sitzungspanel – mit Suche, Sortierung, Fälligkeitserinnerungen, wiederherstellbarem Papierkorb, Blättern, Bearbeiten, Anheften, Entwürfen für andere Chats und Lese-/Schreibzugriff für DSH.",
     "detail": "docs/DETAIL.en.md"
   }
 }

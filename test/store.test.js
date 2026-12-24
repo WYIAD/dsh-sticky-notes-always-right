@@ -485,3 +485,126 @@ test('unpinning releases the pinned group while another note stays pinned', with
   const persisted = readState(filePath).notes.map(note => note.id)
   assert.deepEqual(persisted, [second.note.id, first.note.id])
 }))
+
+test('dueAt is validated, normalized, persisted, cleared and indexed', withStore(filePath => {
+  const store = createNoteStore({ filePath })
+  const indexPath = path.join(path.dirname(filePath), 'index.json')
+  const created = store.createNote({
+    title: 'with reminder',
+    content: 'due date test',
+    dueAt: '2026-12-31T09:00:00+08:00',
+  }, 'user')
+  assert.equal(created.note.dueAt, '2026-12-31T01:00:00.000Z')
+  assert.equal(readState(filePath).notes[0].dueAt, '2026-12-31T01:00:00.000Z')
+  assert.equal(JSON.parse(fs.readFileSync(indexPath, 'utf8')).notes[0].dueAt, '2026-12-31T01:00:00.000Z')
+
+  expectCode(() => store.createNote({ content: 'bad', dueAt: 'tomorrow' }, 'user'), 'INVALID_DUE_AT')
+  expectCode(() => store.createNote({ content: 'bad', dueAt: '2026-02-30T09:00:00Z' }, 'user'), 'INVALID_DUE_AT')
+  expectCode(() => store.updateNote({ id: created.note.id, dueAt: 'not-a-date' }, 'user'), 'INVALID_DUE_AT')
+  expectCode(() => store.updateNote({ id: created.note.id, dueAt: 123 }, 'user'), 'INVALID_DUE_AT')
+  const unchanged = store.snapshot()
+  assert.equal(unchanged.revision, 1)
+  assert.equal(unchanged.notes.length, 1)
+
+  const moved = store.updateNote({ id: created.note.id, dueAt: '2027-01-02T03:04:05.000Z' }, 'dsh')
+  assert.equal(moved.note.dueAt, '2027-01-02T03:04:05.000Z')
+  assert.equal(moved.note.updatedBy, 'dsh')
+  const cleared = store.updateNote({ id: created.note.id, dueAt: null }, 'user')
+  assert.equal(Object.hasOwn(cleared.note, 'dueAt'), false)
+  assert.equal(Object.hasOwn(readState(filePath).notes[0], 'dueAt'), false)
+  assert.equal(Object.hasOwn(JSON.parse(fs.readFileSync(indexPath, 'utf8')).notes[0], 'dueAt'), false)
+  const clearedAgain = store.updateNote({ id: created.note.id, dueAt: '' }, 'user')
+  assert.equal(Object.hasOwn(clearedAgain.note, 'dueAt'), false)
+}))
+
+test('delete moves notes to trash and restore or purge manages them', withStore(async filePath => {
+  const store = createNoteStore({ filePath })
+  const created = store.createNote({
+    title: 'recover me',
+    content: 'still here',
+    colorId: 'idea',
+    dueAt: '2026-12-31T01:00:00.000Z',
+  }, 'user')
+  store.updateNote({ id: created.note.id, pin: true }, 'user')
+  const deleted = store.deleteNote(created.note.id)
+  assert.equal(deleted.id, created.note.id)
+  assert.equal(deleted.state.notes.length, 0)
+  assert.equal(deleted.state.trash.length, 1)
+  assert.equal(deleted.state.trash[0].id, created.note.id)
+  assert.equal(typeof deleted.state.trash[0].deletedAt, 'string')
+  assert.equal(typeof deleted.state.trash[0].pinnedAt, 'string')
+  assert.equal(deleted.state.trash[0].dueAt, '2026-12-31T01:00:00.000Z')
+  assert.equal(JSON.parse(fs.readFileSync(path.join(path.dirname(filePath), 'index.json'), 'utf8')).trashCount, 1)
+  expectCode(() => store.deleteNote(created.note.id), 'NOTE_NOT_FOUND')
+
+  const restored = store.restoreNote({ id: created.note.id }, 'dsh')
+  assert.equal(restored.state.trash.length, 0)
+  assert.equal(restored.state.notes.length, 1)
+  assert.equal(restored.note.id, created.note.id)
+  assert.equal(restored.note.updatedBy, 'dsh')
+  assert.equal(Object.hasOwn(restored.note, 'deletedAt'), false)
+  assert.equal(typeof restored.note.pinnedAt, 'string')
+  assert.equal(restored.note.dueAt, '2026-12-31T01:00:00.000Z')
+  assert.equal(restored.note.title, 'recover me')
+  assert.equal(restored.note.content, 'still here')
+  const persisted = readState(filePath)
+  assert.equal(persisted.notes.length, 1)
+  assert.equal(persisted.trash.length, 0)
+  assert.equal(Object.hasOwn(persisted.notes[0], 'deletedAt'), false)
+
+  await waitForNextTimestamp()
+  store.deleteNote(restored.note.id)
+  const purged = store.purgeNote({ id: created.note.id })
+  assert.equal(purged.id, created.note.id)
+  assert.equal(purged.state.trash.length, 0)
+  assert.equal(purged.state.notes.length, 0)
+  expectCode(() => store.restoreNote(created.note.id), 'TRASH_NOTE_NOT_FOUND')
+  expectCode(() => store.purgeNote(created.note.id), 'TRASH_NOTE_NOT_FOUND')
+  const reloaded = createNoteStore({ filePath }).snapshot()
+  assert.deepEqual(reloaded.notes, [])
+  assert.deepEqual(reloaded.trash, [])
+}))
+
+test('emptyTrash removes every trashed note and reports the count', withStore(filePath => {
+  const store = createNoteStore({ filePath })
+  const first = store.createNote({ content: 'one' }, 'user')
+  const second = store.createNote({ content: 'two' }, 'user')
+  store.deleteNote(first.note.id)
+  store.deleteNote(second.note.id)
+  assert.equal(store.snapshot().trash.length, 2)
+  const emptied = store.emptyTrash()
+  assert.equal(emptied.count, 2)
+  assert.equal(emptied.state.trash.length, 0)
+  assert.equal(readState(filePath).trash.length, 0)
+  assert.equal(store.emptyTrash().count, 0)
+}))
+
+test('trash protects categories and respects active/trash limits', withStore(filePath => {
+  const store = createNoteStore({ filePath })
+  const category = store.saveCategory({ name: 'Trash category', color: '#ec4899' }, 'user').category
+  const note = store.createNote({ content: 'uses custom category', colorId: category.id }, 'user')
+  store.deleteNote(note.note.id)
+  expectCode(() => store.deleteCategory(category.id), 'CATEGORY_IN_USE')
+  store.purgeNote(note.note.id)
+  assert.equal(store.deleteCategory(category.id).state.palette.some(item => item.id === category.id), false)
+
+  for (let index = 0; index < LIMITS.maxTrash; index += 1) {
+    const item = store.createNote({ content: `trash ${index}` }, 'user')
+    store.deleteNote(item.note.id)
+  }
+  assert.equal(store.snapshot().trash.length, LIMITS.maxTrash)
+  const extra = store.createNote({ content: 'one active note while trash is full' }, 'user')
+  expectCode(() => store.deleteNote(extra.note.id), 'TRASH_LIMIT')
+  assert.equal(store.snapshot().notes.length, 1, 'failed delete leaves the note active')
+  assert.equal(store.snapshot().trash.length, LIMITS.maxTrash)
+
+  const fresh = createNoteStore({ filePath })
+  for (let index = 1; index < LIMITS.maxNotes; index += 1) {
+    fresh.createNote({ content: `active extra ${index}` }, 'user')
+  }
+  assert.equal(fresh.snapshot().notes.length, LIMITS.maxNotes)
+  const trashed = fresh.snapshot().trash[0]
+  expectCode(() => fresh.restoreNote(trashed.id), 'NOTE_LIMIT')
+  assert.equal(fresh.snapshot().notes.length, LIMITS.maxNotes)
+  assert.equal(fresh.snapshot().trash.length, LIMITS.maxTrash)
+}))
