@@ -17,7 +17,7 @@
     "url": "git+https://github.com/WYIAD/dsh-sticky-notes-always-right.git"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.5",
+    "dsh": "0.3.0-rc.5",
     "node": ">=22"
   },
   "publishConfig": {

@@ -127,7 +127,7 @@ reference.release()
 
 ## 验证记录
 
-- 0.4.1：`npm run check` 通过；`npm test` 共 27 项全部通过，新增取消置顶、重新置顶、多个置顶项中取消其一、双入口切换及按钮不收缩/可换行的守护测试；`npm pack --dry-run` 含 24 个预期文件（归档约 84 KB、解包约 309 KB）。逐语言长按钮的实际视觉效果仍待人工确认。
+- 0.4.1：`npm run check` 通过；`npm test` 共 27 项全部通过，新增取消置顶、重新置顶、多个置顶项中取消其一、双入口切换及按钮不收缩/可换行的守护测试；`npm pack --dry-run` 含 24 个预期文件（归档约 84 KB、解包约 309 KB）。发布者在界面中切换语言抽查过长标签并实测了置顶/取消置顶按钮，未发现挤压；`engines.dsh` 已收紧为精确的 `0.3.0-rc.5`。
 - 0.4.0：`npm run check` 通过；`npm test` 共 24 项全部通过；`npm pack --dry-run` 含 24 个预期文件（归档约 81 KB、解包约 296 KB）。在 DSH 0.3.0-rc.5 中实际安装 0.4.0，旧数据的两张便签与六个默认分类在索引中正确带出 `nameKey`。详见 [TESTING.md](TESTING.md)。
 - `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。
 - `node --test test/store.test.js` 的 15 项数据层测试全部通过，覆盖原有索引/分类/持久化行为，以及 0.3.7 新增的 7 项置顶与排序回归：编辑未置顶便签后重排、`pinnedAt` 写入与跨重启保留、置顶组优先于更新时间更晚的未置顶组、多个置顶便签组内倒序、重复置顶保留原值、无/非法 `pinnedAt` 的旧数据兼容（含非 ISO 文本与 `2024-02-30` 日历溢出）、相同时间戳的稳定确定性次序。
