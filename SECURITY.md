@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-安全修复默认只面向最新版本（当前为 `0.4.0`）。
+安全修复默认只面向最新版本（当前为 `0.4.1`）。
 
 ## Reporting a vulnerability
 

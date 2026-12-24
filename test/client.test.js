@@ -26,3 +26,16 @@ test('localized category labels are used for cards, drafts and category manageme
   assert.match(client, /function localizedCount\(count, t\)/)
   assert.match(client, /new Intl\.RelativeTimeFormat/)
 })
+
+test('pin is a toggle in both cards and action buttons keep their full width', () => {
+  assert.equal((client.match(/'aria-pressed': Boolean\(note\.pinnedAt\)/g) || []).length, 2, 'sidebar and inline cards both expose the pin toggle')
+  assert.equal((client.match(/t\(note\.pinnedAt \? 'unpin' : 'pin'\)/g) || []).length, 2)
+  assert.equal((client.match(/t\(note\.pinnedAt \? 'unpin' : 'pinTitle'\)/g) || []).length, 4)
+  assert.equal((client.match(/name: note\.pinnedAt \? 'unpin' : 'pin'/g) || []).length, 2)
+  assert.match(client, /\.dsn-icon-btn\{[^}]*flex:0 0 auto/)
+  assert.match(client, /\.dsi-btn\{[^}]*flex:0 0 auto/)
+  assert.match(client, /\.dsi-foot\{[^}]*flex-wrap:wrap/)
+  assert.match(client, /\.dsn-card-actions\{[^}]*flex-wrap:wrap/)
+  assert.match(client, /\.dsi-card-actions\{[^}]*flex-wrap:wrap/)
+  assert.match(client, /onPin: togglePin/)
+})

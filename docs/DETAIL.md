@@ -28,7 +28,7 @@
 ## 界面语言与内置分类本地化（0.4.0）
 
 - DSH 0.3.0-rc.5 官方内置的八种界面语言都已在 `client.js` 注册：`zh`、`en`、`ja`、`es`、`fr`、`de`、`ru`、`pt`（巴西葡萄牙语）。`locale/` 下也有对应的八个元数据 JSON；`zh` 的详情页指向中文实现说明，其余语言显示英文 `docs/DETAIL.en.md`。
-- 八个字典都包含同样的 104 个键，`zh`/`en` 是基线；`test/locales.test.js` 会检查键集合、非空字符串、`{number}` 占位符、日期区域设置及元数据文件。
+- 八个字典都包含同样的 105 个键（0.4.1 起新增 `unpin`），`zh`/`en` 是基线；`test/locales.test.js` 会检查键集合、非空字符串、`{number}` 占位符、日期区域设置及元数据文件。
 - 相对时间改用 `Intl.RelativeTimeFormat`，数量用 `Intl.PluralRules` 选择单复数形式（例如俄语 `заметка / заметки / заметок`）；`goToNote` 使用 `{number}` 模板，避免把词序不同的语言硬拼起来。
 - 六个内置分类在 `DEFAULT_PALETTE` 中带稳定的 `nameKey`（`defaultUrgent` 等）。`categoryLabel(category, t)` 在渲染时按当前语言取显示名；`CategoryRow` 用当前显示名比较重命名，单纯切换语言或改颜色不会把默认名冻结成自定义名。转发草稿、卡片标签、颜色选择器、图例和无障碍标签都使用同一个本地化显示名。
 - 旧 0.3.x 数据迁移在 `normalizeState` 完成：只有仍使用内置 id（`urgent` 等）且 `name` 正好等于旧版默认中文名的条目，才补上 `nameKey`；用户改过名的内置分类、自定义分类以及重复 id 被重新编号的条目都保留为字面名称，永不被翻译。`saveCategory` 改 `name` 时删除 `nameKey`，只改颜色时保留。
@@ -38,10 +38,16 @@
 ## 会话内便签栈
 
 - `StickyInlineSection` 是 `conversation.session.panel.section` 的组件，`scope: 'session'` 会传入当前 `sessionId`。它维护自己的 `activeId`（不使用额外的 `page` 索引），与右侧栏 `StickyNotesPane` 的翻页状态互不影响；翻页时把 `activeId` 改为相邻便签的 ID，快照刷新时若当前 ID 仍存在就保持选中，否则回到第一张。
-- `InlineNoteCard` 显示当前便签分类标签、作者和来源、标题、正文、时间，以及「上一张/下一张」、圆点、「新建」「发给对话」「编辑」「删除」「在侧栏查看」。它与右侧栏共用 `snapshot`/`mutate` API 和 `EditorView` 表单，没有另建一套存储。
+- `InlineNoteCard` 显示当前便签分类标签、作者和来源、标题、正文、时间，以及「置顶／取消置顶」「上一张/下一张」、圆点、「新建」「发给对话」「编辑」「删除」「在侧栏查看」。它与右侧栏共用 `snapshot`/`mutate` API 和 `EditorView` 表单，没有另建一套存储。
 - 会话内删除走 `confirmDeleteId` 二次确认：首次点击只切换到卡片底部的 `dsi-confirm` 确认区（取消／确认删除），不发送删除请求；确认后调用 `mutate('delete')`，成功后选中相邻便签并清空确认状态。取消、切换便签、新建或编辑都会撤销确认。
 - 会话面板挂载或重新展开时读取快照；之后用 2 秒轮询、窗口聚焦和 `visibilitychange` 刷新。两个入口之间没有额外的自定义事件推送，因此一个入口保存后，另一个入口在下次轮询、窗口重新聚焦或页面重新可见时同步到新快照；当前入口保存后会立即用响应更新。
 - 「在侧栏查看」调用 `sidebarRight.openTab(KIND)` 打开右侧栏便签页，然后通过宿主传入的 `dismissOverlay()` 关闭临时展开的会话面板（若宿主提供）；右侧栏仍由用户的原生布局控制。
+
+## 置顶切换与操作栏布局（0.4.1）
+
+- 侧栏 `NoteCard` 与会话面板 `InlineNoteCard` 都渲染同一个切换按钮：未置顶时显示图钉上箭头 + 「置顶」，已置顶时显示图钉下箭头 + 「取消置顶」，并用 `aria-pressed` 表示置顶状态。侧栏 `pinActive` 调用 `mutate('update', { id, pin: !active.pinnedAt })`；会话面板 `togglePin` 直接调用 `api('mutate', …)` 后 `acceptSnapshot` 并保持当前便签为 active。加载时 `busy` 会禁用按钮，避免连点。
+- `updateNote` 只接受布尔 `pin`：`true` 首次置顶写入 `pinnedAt`，已置顶时保留原值；`false` 删除 `pinnedAt`，仍更新 `updatedAt`/`updatedBy`，因此取消置顶后按新的更新时间回到未置顶组的相应位置。非布尔值不会当作取消置顶；`sticky_notes` 工具的 `pin` schema 同步支持 `true/false`。
+- 为避免新增按钮挤坏操作栏：`.dsn-icon-btn` 与 `.dsi-btn` 设为 `flex: 0 0 auto`，按钮文字不压缩；`.dsn-card-actions`、`.dsi-card-actions` 可换行并限制最大宽度为 100%；`.dsi-foot` 从单行不换行改为 `flex-wrap: wrap`，提示文字 `flex: 0 0 auto`；`.dsn-foot-hint` 同样不参与压缩。窄侧栏或长语言（德/俄等）下，整组按钮会换行到下一行并保持完整文字；已置顶按钮用强调色加粗表示状态。
 
 ## 跨对话草稿分发
 
@@ -89,7 +95,7 @@ reference.release()
 - 新便签 ID 以 `n_` 开头，分类以 `cat_` 开头，后接随机字节。
 - 颜色统一转小写六位十六进制（如 `#3b82f6`）。
 - 排序：置顶便签最前，然后按 `updatedAt` 从新到旧。
-- 0.3.7 起，只有带时区且日历字段有效的 `pinnedAt` ISO 8601 时间戳才表示置顶；`asPinnedAt` 会拒绝 `Date.parse` 宽松接受的日历溢出日期（如 `2024-02-30`）和非 ISO 文本。创建未置顶便签时不写该字段，首次 `pin: true` 以当次 `nowIso()` 写入，重复置顶不改写它。`normalizeState` 会把合法值规范成 UTC ISO 并保留，缺失或非法时省略字段、按未置顶加载。
+- 0.3.7 起，只有带时区且日历字段有效的 `pinnedAt` ISO 8601 时间戳才表示置顶；`asPinnedAt` 会拒绝 `Date.parse` 宽松接受的日历溢出日期（如 `2024-02-30`）和非 ISO 文本。创建未置顶便签时不写该字段，首次 `pin: true` 以当次 `nowIso()` 写入，重复置顶不改写它；`pin: false` 会删除 `pinnedAt`，之后再次 `pin: true` 会写入新的时间戳。`normalizeState` 会把合法值规范成 UTC ISO 并保留，缺失或非法时省略字段、按未置顶加载。
 - 统一排序在 `normalizeState` 和每次成功 `commit` 时执行：先比较是否置顶，置顶组在未置顶组之前；两组内部都按 `updatedAt` 从新到旧。`updatedAt` 相同时按规范化/写入前的原数组索引保持相对次序（显式稳定排序，不随机），因此快照、写回文件和重启重新加载的顺序一致。编辑、改色或改标题都会刷新 `updatedAt`，便签只在所属分组内按新时间移动。
 - 迁移限制：0.3.6 及更早版本没有持久化 `pinnedAt`，旧置顶只是把条目移到数组最前。仅凭数组顺序无法可靠区分旧置顶项和新便签，所以升级后旧数据一律视为未置顶，不会伪造置顶状态；原先的旧置顶需要用户重新置顶一次。
 - 校验：便签最多 100 张，标题最多 120 字，内容最多 6000 字，分类 24 个上限，至少保留 1 个分类，被便签引用的分类不能删除。
@@ -121,6 +127,7 @@ reference.release()
 
 ## 验证记录
 
+- 0.4.1：`npm run check` 通过；`npm test` 共 27 项全部通过，新增取消置顶、重新置顶、多个置顶项中取消其一、双入口切换及按钮不收缩/可换行的守护测试；`npm pack --dry-run` 含 24 个预期文件（归档约 84 KB、解包约 309 KB）。逐语言长按钮的实际视觉效果仍待人工确认。
 - 0.4.0：`npm run check` 通过；`npm test` 共 24 项全部通过；`npm pack --dry-run` 含 24 个预期文件（归档约 81 KB、解包约 296 KB）。在 DSH 0.3.0-rc.5 中实际安装 0.4.0，旧数据的两张便签与六个默认分类在索引中正确带出 `nameKey`。详见 [TESTING.md](TESTING.md)。
 - `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。
 - `node --test test/store.test.js` 的 15 项数据层测试全部通过，覆盖原有索引/分类/持久化行为，以及 0.3.7 新增的 7 项置顶与排序回归：编辑未置顶便签后重排、`pinnedAt` 写入与跨重启保留、置顶组优先于更新时间更晚的未置顶组、多个置顶便签组内倒序、重复置顶保留原值、无/非法 `pinnedAt` 的旧数据兼容（含非 ISO 文本与 `2024-02-30` 日历溢出）、相同时间戳的稳定确定性次序。

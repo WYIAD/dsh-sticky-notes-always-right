@@ -1,6 +1,6 @@
 {
   "name": "@wyiad/dsh-sticky-notes-always-right",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Always-right stacked sticky notes for DeepSeek Harness: a colorful, multilingual right-sidebar and session-panel board with paging, inline editing and deleting, cross-chat drafts, and DSH read/write tools",
   "type": "module",
   "author": {

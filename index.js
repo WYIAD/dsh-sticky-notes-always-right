@@ -216,7 +216,7 @@ function toolUpdate(store, args) {
   if (Object.prototype.hasOwnProperty.call(args, 'title')) input.title = args.title
   if (Object.prototype.hasOwnProperty.call(args, 'content')) input.content = args.content
   if (Object.prototype.hasOwnProperty.call(args, 'colorId')) input.colorId = args.colorId
-  if (args.pin === true) input.pin = true
+  if (typeof args.pin === 'boolean') input.pin = args.pin
   const result = store.updateNote(input, 'dsh')
   return {
     action: 'update',
@@ -366,7 +366,7 @@ function createStickyNotesTool(store) {
     description: [
       'Read and write the user\'s right-sidebar sticky notes. Use this when the user asks you to add, change, delete, or read a sticky note, asks you to leave them a note/reminder, or when a short reminder or decision should stay visible beside the conversation.',
       'Notes support multi-line text and are displayed immediately as a colored stack in the notes tab of the right sidebar — tell the user it is on the board after the tool succeeds.',
-      'Actions: list (categories + note previews; optional colorId filter and limit), get (full content by id), add (content required; optional title and colorId; defaults to the standard note category), update (id plus any of title, content, colorId, pin:true to pin the note), delete (id), save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first, and the first pin records pinnedAt without being overwritten by later pins.',
+      'Actions: list (categories + note previews; optional colorId filter and limit), get (full content by id), add (content required; optional title and colorId; defaults to the standard note category), update (id plus any of title, content, colorId, pin: true to pin or pin: false to unpin), delete (id), save_category (without id creates using name + color; with id updates name and/or color), delete_category (id; only when unused). Pinned notes stay ahead of unpinned notes; each group is ordered by updatedAt newest first. The first pin records pinnedAt and later pins keep it; unpinning clears pinnedAt.',
       'Use colorId from the palette returned by list; create a color category with save_category if none fits the intended priority/meaning. Use list first to avoid duplicates and to get valid ids. Prefer concise note content.',
     ].join(' '),
     parameters: {
@@ -403,7 +403,7 @@ function createStickyNotesTool(store) {
         },
         pin: {
           type: 'boolean',
-          description: 'Set true on update to pin the note. The first pin stores pinnedAt; pinning an already-pinned note keeps its original pinnedAt.',
+          description: 'Set true on update to pin the note (the first pin stores pinnedAt; pinning an already-pinned note keeps its original pinnedAt), or false to unpin and clear pinnedAt.',
         },
         limit: {
           type: 'integer',

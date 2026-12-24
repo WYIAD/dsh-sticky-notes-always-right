@@ -62,6 +62,7 @@ window.__ModuleLoader__.load({
       byDsh: 'DSH',
       pin: '置顶',
       pinTitle: '移到栈顶',
+      unpin: '取消置顶',
       edit: '编辑',
       delete: '删除',
       deleteConfirm: '删除这张便签？',
@@ -169,6 +170,7 @@ window.__ModuleLoader__.load({
       byDsh: 'DSH',
       pin: 'Pin',
       pinTitle: 'Move to top',
+      unpin: 'Unpin',
       edit: 'Edit',
       delete: 'Delete',
       deleteConfirm: 'Delete this note?',
@@ -276,6 +278,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "ピン留め",
       "pinTitle": "一番上に移動",
+      "unpin": "ピン留めを解除",
       "edit": "編集",
       "delete": "削除",
       "deleteConfirm": "この付箋を削除しますか？",
@@ -383,6 +386,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "Fijar",
       "pinTitle": "Mover arriba",
+      "unpin": "Desfijar",
       "edit": "Editar",
       "delete": "Eliminar",
       "deleteConfirm": "¿Eliminar esta nota?",
@@ -490,6 +494,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "Épingler",
       "pinTitle": "Placer en haut",
+      "unpin": "Désépingler",
       "edit": "Modifier",
       "delete": "Supprimer",
       "deleteConfirm": "Supprimer cette note ?",
@@ -597,6 +602,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "Anheften",
       "pinTitle": "Nach oben verschieben",
+      "unpin": "Anheftung lösen",
       "edit": "Bearbeiten",
       "delete": "Löschen",
       "deleteConfirm": "Diese Notiz löschen?",
@@ -704,6 +710,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "Закрепить",
       "pinTitle": "Переместить наверх",
+      "unpin": "Открепить",
       "edit": "Изменить",
       "delete": "Удалить",
       "deleteConfirm": "Удалить этот стикер?",
@@ -811,6 +818,7 @@ window.__ModuleLoader__.load({
       "byDsh": "DSH",
       "pin": "Fixar",
       "pinTitle": "Mover para o topo",
+      "unpin": "Desafixar",
       "edit": "Editar",
       "delete": "Excluir",
       "deleteConfirm": "Excluir esta nota?",
@@ -910,6 +918,7 @@ window.__ModuleLoader__.load({
         ['path', { d: 'M10 11v6M14 11v6' }],
       ],
       pin: [['path', { d: 'M12 20V5M6 11l6-6 6 6' }]],
+      unpin: [['path', { d: 'M12 4v15M6 13l6 6 6-6' }]],
       user: [
         ['circle', { cx: '12', cy: '8', r: '3.5' }],
         ['path', { d: 'M5 20c.6-3.7 3.3-5.8 7-5.8s6.4 2.1 7 5.8' }],
@@ -1205,11 +1214,12 @@ window.__ModuleLoader__.load({
 .dsn-note-content::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dsn-accent) 30%,transparent);border-radius:999px}
 .dsn-note-content::-webkit-scrollbar-track{background:transparent}
 .dsn-card-foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;border-top:1px dashed color-mix(in srgb,var(--dsn-accent) 25%,var(--dsn-border))}
-.dsn-foot-hint{display:inline-flex;align-items:center;gap:5px;color:var(--dsn-text-3);font-size:11px;line-height:16px;white-space:nowrap}
-.dsn-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-left:auto;flex-wrap:wrap}
-.dsn-icon-btn{appearance:none;border:0;background:transparent;color:var(--dsn-text-2);font-size:11px;font-weight:500;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:5px 8px;margin:0;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.dsn-foot-hint{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;max-width:100%;color:var(--dsn-text-3);font-size:11px;line-height:16px;white-space:nowrap}
+.dsn-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px 1px;max-width:100%;min-width:0;margin-left:auto;flex-wrap:wrap}
+.dsn-icon-btn{appearance:none;border:0;background:transparent;color:var(--dsn-text-2);font-size:11px;font-weight:500;line-height:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:5px 8px;margin:0;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
 .dsn-icon-btn:hover:not(:disabled){background:color-mix(in srgb,var(--dsn-accent) 11%,var(--dsn-hover));color:var(--dsn-text)}
 .dsn-icon-btn:disabled{opacity:.42;cursor:not-allowed}
+.dsn-icon-btn[aria-pressed="true"]{color:var(--dsn-accent);font-weight:600}
 .dsn-icon-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--dsn-danger) 10%,transparent);color:var(--dsn-danger)}
 .dsn-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;color:var(--dsn-danger);font-size:12px;font-weight:600;line-height:18px}
 .dsn-confirm-btns{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -1312,9 +1322,10 @@ window.__ModuleLoader__.load({
 .dsi-top-title{display:inline-flex;align-items:center;gap:6px;min-width:0;color:var(--dsi-text-2);font-size:11px;font-weight:600;line-height:16px}
 .dsi-top-title-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsi-top-actions{display:flex;align-items:center;gap:2px;margin-left:auto}
-.dsi-btn{appearance:none;border:0;margin:0;padding:4px 7px;border-radius:8px;background:transparent;color:var(--dsi-text-2);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:11px;font-weight:600;line-height:16px;cursor:pointer;white-space:nowrap}
+.dsi-btn{appearance:none;border:0;margin:0;padding:4px 7px;border-radius:8px;background:transparent;color:var(--dsi-text-2);display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;font-size:11px;font-weight:600;line-height:16px;cursor:pointer;white-space:nowrap}
 .dsi-btn:hover:not(:disabled){background:var(--dsi-hover);color:var(--dsi-text)}
 .dsi-btn:disabled{opacity:.42;cursor:not-allowed}
+.dsi-btn[aria-pressed="true"]{color:var(--dsi-accent);font-weight:700}
 .dsi-btn-accent{color:var(--dsi-text)}
 .dsi-btn-delete{color:var(--dsi-danger)}
 .dsi-btn-delete:hover:not(:disabled){background:color-mix(in srgb,var(--dsi-danger) 10%,transparent);color:var(--dsi-danger)}
@@ -1334,9 +1345,9 @@ window.__ModuleLoader__.load({
 .dsi-note-title + .dsi-content{margin-top:5px}
 .dsi-content::-webkit-scrollbar{width:5px}
 .dsi-content::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--dsi-accent) 30%,transparent);border-radius:999px}
-.dsi-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--dsi-accent) 24%,var(--dsi-border))}
-.dsi-foot-hint{display:inline-flex;align-items:center;gap:4px;color:var(--dsi-text-3);font-size:10px;line-height:16px;white-space:nowrap}
-.dsi-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:1px;margin-left:auto;flex-wrap:wrap}
+.dsi-foot{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;margin-top:auto;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--dsi-accent) 24%,var(--dsi-border));flex-wrap:wrap}
+.dsi-foot-hint{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;max-width:100%;color:var(--dsi-text-3);font-size:10px;line-height:16px;white-space:nowrap}
+.dsi-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:2px 1px;max-width:100%;min-width:0;margin-left:auto;flex-wrap:wrap}
 .dsi-confirm{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap;color:var(--dsi-danger);font-size:11px;font-weight:600;line-height:16px}
 .dsi-confirm-text{min-width:0;overflow-wrap:anywhere}
 .dsi-confirm-btns{display:flex;align-items:center;gap:6px;margin-left:auto}
@@ -1515,21 +1526,20 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'dsn-card-actions' },
-                  !note.pinnedAt
-                    ? h(
-                        'button',
-                        {
-                          type: 'button',
-                          className: 'dsn-icon-btn',
-                          onClick: onPin,
-                          disabled: busy,
-                          title: t('pinTitle'),
-                          'aria-label': t('pinTitle'),
-                        },
-                        h(Icon, { name: 'pin', size: 15 }),
-                        h('span', null, t('pin')),
-                      )
-                    : null,
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsn-icon-btn',
+                      onClick: onPin,
+                      disabled: busy,
+                      title: t(note.pinnedAt ? 'unpin' : 'pinTitle'),
+                      'aria-label': t(note.pinnedAt ? 'unpin' : 'pinTitle'),
+                      'aria-pressed': Boolean(note.pinnedAt),
+                    },
+                    h(Icon, { name: note.pinnedAt ? 'unpin' : 'pin', size: 15 }),
+                    h('span', null, t(note.pinnedAt ? 'unpin' : 'pin')),
+                  ),
                   h(
                     'button',
                     {
@@ -2275,7 +2285,7 @@ window.__ModuleLoader__.load({
       }
       const pinActive = async () => {
         if (!active || busy) return
-        await mutate('update', { id: active.id, pin: true })
+        await mutate('update', { id: active.id, pin: !active.pinnedAt })
       }
       const askDelete = () => {
         if (active && !busy) setConfirmDeleteId(active.id)
@@ -2891,6 +2901,7 @@ window.__ModuleLoader__.load({
       t,
       busy,
       confirming,
+      onPin,
       onShare,
       onEdit,
       onAskDelete,
@@ -2978,6 +2989,20 @@ window.__ModuleLoader__.load({
                 h(
                   'div',
                   { className: 'dsi-card-actions' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'dsi-btn',
+                      onClick: onPin,
+                      disabled: busy,
+                      title: t(note.pinnedAt ? 'unpin' : 'pinTitle'),
+                      'aria-label': t(note.pinnedAt ? 'unpin' : 'pinTitle'),
+                      'aria-pressed': Boolean(note.pinnedAt),
+                    },
+                    h(Icon, { name: note.pinnedAt ? 'unpin' : 'pin', size: 13 }),
+                    h('span', null, t(note.pinnedAt ? 'unpin' : 'pin')),
+                  ),
                   h(
                     'button',
                     {
@@ -3258,6 +3283,26 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const togglePin = async () => {
+        if (!active || busy) return
+        const id = active.id
+        const pin = !active.pinnedAt
+        pendingRef.current += 1
+        setBusy(true)
+        setNotice(null)
+        try {
+          const next = await api('mutate', { action: 'update', payload: { id, pin } })
+          if (!aliveRef.current) return
+          acceptSnapshot(next)
+          setActiveId(id)
+        } catch (error) {
+          if (aliveRef.current) setNotice(errorText(error, t))
+        } finally {
+          pendingRef.current = Math.max(0, pendingRef.current - 1)
+          if (aliveRef.current && pendingRef.current === 0) setBusy(false)
+        }
+      }
+
       const openShare = () => {
         if (!active || busy) return
         setNotice(null)
@@ -3413,6 +3458,7 @@ window.__ModuleLoader__.load({
               t,
               busy,
               confirming: confirmDeleteId === active.id,
+              onPin: togglePin,
               onShare: openShare,
               onEdit: openEdit,
               onAskDelete: askDelete,
