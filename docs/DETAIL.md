@@ -138,7 +138,7 @@ reference.release()
 
 ## 验证记录
 
-- 0.5.0：`npm run check` 通过；`npm test` 共 32 项全部通过（存储层 25、八语言 3、客户端 4）；`npm pack --dry-run` 含 24 个预期文件（归档约 104 KB、解包约 392 KB）。新增搜索/排序/提醒/回收站测试。通过真实 `sticky_notes` 工具在运行中的 DSH 0.3.0-rc.5 上冒烟验证了新增、搜索 `query`、`sort: due_asc`、移入回收站、`list_trash`、恢复、再次删除和彻底删除；临时测试便签已彻底移除，两张截图示例便签保留，回收站为空。界面上的搜索、排序下拉、提醒徽章和回收站仍需发布者实点验收。
+- 0.5.0：`npm run check` 通过；`npm test` 共 32 项全部通过（存储层 25、八语言 3、客户端 4）；`npm pack --dry-run` 含 25 个预期文件（含完整英文 README；归档约 114 KB、解包约 416 KB）。新增搜索/排序/提醒/回收站测试。通过真实 `sticky_notes` 工具在运行中的 DSH 0.3.0-rc.5 上冒烟验证了新增、搜索 `query`、`sort: due_asc`、移入回收站、`list_trash`、恢复、再次删除和彻底删除；临时测试便签已彻底移除，两张截图示例便签保留，回收站为空。界面上的搜索、排序下拉、提醒徽章和回收站仍需发布者实点验收。
 - 0.4.1：`npm run check` 通过；`npm test` 共 27 项全部通过，新增取消置顶、重新置顶、多个置顶项中取消其一、双入口切换及按钮不收缩/可换行的守护测试；`npm pack --dry-run` 含 24 个预期文件（归档约 84 KB、解包约 309 KB）。发布者在界面中切换语言抽查过长标签并实测了置顶/取消置顶按钮，未发现挤压；`engines.dsh` 已收紧为精确的 `0.3.0-rc.5`。
 - 0.4.0：`npm run check` 通过；`npm test` 共 24 项全部通过；`npm pack --dry-run` 含 24 个预期文件（归档约 81 KB、解包约 296 KB）。在 DSH 0.3.0-rc.5 中实际安装 0.4.0，旧数据的两张便签与六个默认分类在索引中正确带出 `nameKey`。详见 [TESTING.md](TESTING.md)。
 - `node --check index.js`、`node --check client.js`、`node --check lib/store.js` 通过。

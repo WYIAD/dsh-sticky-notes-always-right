@@ -38,6 +38,7 @@
     "locale/*.json",
     "docs/**",
     "README.md",
+    "README.en.md",
     "LICENSE",
     "CHANGELOG.md",
     "SECURITY.md",
