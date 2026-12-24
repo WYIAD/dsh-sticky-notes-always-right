@@ -6,6 +6,28 @@ A colorful sticky-note board for DeepSeek Harness: you can write notes directly,
 
 > Public release: **0.5.0** · DSH compatibility: **`0.3.0-rc.5` only** · MIT License
 
+## Screenshots
+
+**Session-panel sticky-note stack**
+
+| 中文 | English |
+| --- | --- |
+| ![Chinese session panel: 欢迎使用便签 in category 灵感 · 稍后, with Unpin, Send to chat, Edit and Delete actions](docs/assets/zh-inline.png) | ![English session panel: Welcome to Sticky notes in category In progress · Info, with Pin, Send to chat, Edit and Delete actions](docs/assets/en-inline.png) |
+
+**Right-sidebar notes page**
+
+![Chinese sidebar sticky notes page with Trash 2, Categories and New note buttons, Search notes, Recently updated sort, six categories and the sticky-note stack](docs/assets/zh-sidebar.png)
+
+![English sidebar sticky notes page with Trash 2, Categories and New note buttons, Search notes box, Recently updated sort, six categories and the sticky-note stack](docs/assets/en-sidebar.png)
+
+**Trash**
+
+> The two sample notes in these screenshots intentionally have a reminder date of May 1, 2077, so they show future `Due` badges rather than overdue ones. `Oops!` and `My hand slipped!` use English punctuation.
+
+![Chinese trash view: deleted Oops! and 哎呀！ notes with Due badges, Restore and Delete permanently buttons](docs/assets/zh-trash.png)
+
+![English trash view: deleted Oops! and 哎呀！ notes with Due badges, Restore and Delete permanently buttons](docs/assets/en-trash.png)
+
 ## Features
 
 - **Native right-sidebar tab**: open Sticky notes from the `+` menu in the right sidebar, alongside items such as the progress tree.

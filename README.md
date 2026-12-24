@@ -6,6 +6,28 @@
 
 > 公开发布版：**0.5.0** · DSH 兼容范围：**仅 `0.3.0-rc.5`** · MIT License
 
+## 界面截图
+
+**会话面板便签栈**
+
+| 中文 | English |
+| --- | --- |
+| ![中文会话面板：欢迎使用便签，分类「灵感 · 稍后」，底部为取消置顶、发给对话、编辑、删除](docs/assets/zh-inline.png) | ![English session panel: Welcome to Sticky notes, category In progress · Info, with Pin, Send to chat, Edit and Delete actions](docs/assets/en-inline.png) |
+
+**右侧栏便签页**
+
+![中文侧栏便签页：顶部有回收站 2、分类、新建按钮，下方是搜索框、最近更新排序、六个分类和一叠便签](docs/assets/zh-sidebar.png)
+
+![English sidebar sticky notes page: Trash 2, Categories and New note buttons, Search notes box, Recently updated sort, six categories and the sticky-note stack](docs/assets/en-sidebar.png)
+
+**回收站**
+
+> 截图里的两张示例便签由发布者故意设置为 2077 年 5 月 1 日的提醒时间，因此显示为未过期的「到期」徽章；`Oops!` 与 `My hand slipped!` 也已统一为英文标点。
+
+![中文回收站：已删除的 Oops! 与「哎呀！」便签，带到期徽章、恢复和彻底删除按钮](docs/assets/zh-trash.png)
+
+![English trash view: deleted Oops! and 哎呀！ notes with Due badges, Restore and Delete permanently buttons](docs/assets/en-trash.png)
+
 ## 功能
 
 - **右侧原生标签页**：在右侧栏的 `+` 菜单里打开「便签」，位置与进度树等项目并列。
